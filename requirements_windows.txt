@@ -1,0 +1,7 @@
+# Windows / Linux dependencies (PyTorch backend)
+# Requires: Python 3.12, ffmpeg installed separately
+qwen-tts>=0.1.0
+torch>=2.4.0
+transformers>=4.40.0
+soundfile>=0.12.0
+numpy>=1.24.0

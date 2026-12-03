@@ -217,37 +217,56 @@ The model uses **zero-shot voice cloning**: it analyzes your voice characteristi
 
 ## 💻 Platform Support
 
-| Platform | Status | Notes |
-|----------|--------|-------|
-| macOS (Apple Silicon M1/M2/M3/M4) | ✅ **Fully supported** | This project |
-| macOS (Intel) | ❌ Not supported | MLX requires Apple Silicon |
-| Windows | ❌ Not supported | See below for alternatives |
-| Linux (NVIDIA GPU) | ⚠️ Possible via original repo | See below |
+| Platform | Backend | Status | Setup | Usage |
+|----------|---------|--------|-------|-------|
+| macOS (M1/M2/M3/M4) | MLX | ✅ **Recommended** | `./setup.sh` | `./voice.sh "text"` |
+| Windows 10/11 | PyTorch | ✅ Supported (beta) | `setup.bat` | `voice.bat "text"` |
+| Linux (NVIDIA GPU) | PyTorch | ✅ Supported (beta) | `./setup.sh --torch` | `./voice.sh "text"` |
+| macOS (Intel) | — | ❌ Not supported | — | — |
 
-### Windows & Linux Support
+### How cross-platform works
 
-This project **does not currently support Windows or Linux** because it relies on Apple's [MLX](https://github.com/ml-explore/mlx) framework, which is exclusive to Apple Silicon.
+The project auto-detects your platform and picks the right inference engine:
 
-**Why MLX?**
+```
+                    ┌── Apple Silicon? ──→ backend_mlx.py  (MLX + mlx-audio)
+                    │                       Model: 8-bit quantized, 3.1GB
+Your OS ────────────┤
+                    └── Windows/Linux? ──→ backend_torch.py (PyTorch + qwen-tts)
+                                            Model: full precision, ~7GB
+```
 
-| | MLX (this project) | PyTorch (original repo) |
+| | Mac (MLX) | Windows/Linux (PyTorch) |
 |---|---|---|
-| RAM usage | **2-3 GB** (8-bit quantized) | 10+ GB (full precision) |
-| Speed | **Fast** (unified memory) | Slower (CPU/GPU split) |
-| Platform | Mac only | Windows/Linux/Mac |
+| RAM usage | **5-6 GB** | 10-14 GB (GPU) / 8+ GB (CPU) |
+| Speed | ~0.5× realtime | ~0.3× realtime (GPU) / ~0.05× (CPU) |
+| Model size | 3.1 GB | ~7 GB |
+| GPU required | No (Apple Silicon) | Recommended (NVIDIA) |
 | Heat | Low (40-50°C) | High (80-90°C) |
 
-MLX lets us run a 1.7B model comfortably on an 8GB Mac — PyTorch would need 16GB+ for the same model.
+### Windows Setup
 
-**Alternatives for Windows/Linux users:**
+```batch
+# 1. Clone
+git clone https://github.com/Ming-H/voice-studio.git
+cd voice-studio
 
-1. **[Qwen3-TTS (original)](https://github.com/QwenLM/Qwen3-TTS)** — PyTorch-based, works on Windows/Linux with NVIDIA GPU (8GB+ VRAM). Follow their [installation guide](https://github.com/QwenLM/Qwen3-TTS#getting-started).
+# 2. Run setup (installs Python deps + checks GPU)
+setup.bat
 
-2. **[faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts)** — Community real-time inference optimization, may work on Windows.
+# 3. Record your voice → voice\sample.wav
 
-3. **Cloud API alternatives**: [ElevenLabs](https://elevenlabs.io), [Azure Speech](https://azure.microsoft.com/en-us/products/ai-services/ai-speech), or [Volcano Engine TTS](https://www.volcengine.com/product/voice) — paid but cross-platform.
+# 4. Speak!
+voice.bat "Hello, this is my cloned voice."
+```
 
-**Future Windows support**: Theoretically possible by adding a PyTorch backend (replacing MLX), but it would require significant refactoring and much higher RAM. Contributions welcome if you want to tackle this.
+**Windows prerequisites:**
+- Python 3.12+ ([python.org](https://python.org) or `winget install Python.Python.3.12`)
+- ffmpeg (`winget install Gyan.FFmpeg`)
+- NVIDIA GPU with CUDA (recommended, not required — CPU works but ~10× slower)
+- ~10GB free disk (for PyTorch model)
+
+> ⚠️ Windows support is **beta** — code is implemented but not extensively tested on all hardware configurations. Please [report issues](https://github.com/Ming-H/voice-studio/issues) if you encounter problems.
 
 ## ❓ FAQ
 

@@ -217,37 +217,55 @@ outputs/audio_NNN.wav（你的克隆声音）
 
 ## 💻 平台支持
 
-| 平台 | 状态 | 说明 |
-|------|------|------|
-| macOS (Apple Silicon M1/M2/M3/M4) | ✅ **完整支持** | 本项目 |
-| macOS (Intel 芯片) | ❌ 不支持 | MLX 框架仅支持 Apple Silicon |
-| Windows | ❌ 不支持 | 替代方案见下方 |
-| Linux (NVIDIA GPU) | ⚠️ 可通过原版实现 | 替代方案见下方 |
+| 平台 | 推理引擎 | 状态 | 安装 | 使用 |
+|------|---------|------|------|------|
+| macOS (M1/M2/M3/M4) | MLX | ✅ **推荐** | `./setup.sh` | `./voice.sh "文本"` |
+| Windows 10/11 | PyTorch | ✅ 支持（测试版） | `setup.bat` | `voice.bat "文本"` |
+| Linux (NVIDIA GPU) | PyTorch | ✅ 支持（测试版） | `./setup.sh --torch` | `./voice.sh "文本"` |
+| macOS (Intel) | — | ❌ 不支持 | — | — |
 
-### Windows 和 Linux 用户怎么办？
+### 跨平台原理
 
-本项目目前**不支持 Windows 和 Linux**，因为它依赖 Apple 的 [MLX](https://github.com/ml-explore/mlx) 框架（仅限 Apple Silicon）。
+项目自动检测操作系统并选择对应的推理引擎：
 
-**为什么用 MLX？**
+```
+                    ┌── Apple Silicon? ──→ backend_mlx.py  (MLX + mlx-audio)
+                    │                       模型: 8bit 量化, 3.1GB
+你的操作系统 ────────┤
+                    └── Windows/Linux? ──→ backend_torch.py (PyTorch + qwen-tts)
+                                            模型: 全精度, ~7GB
+```
 
-| | MLX（本项目） | PyTorch（原版） |
+| | Mac (MLX) | Windows/Linux (PyTorch) |
 |---|---|---|
-| 内存占用 | **2-3 GB**（8bit 量化） | 10+ GB（全精度） |
-| 速度 | **快**（统一内存架构） | 较慢（CPU/GPU 分离） |
-| 支持平台 | 仅 Mac | Windows/Linux/Mac |
-| 发热 | 低（40-50°C） | 高（80-90°C） |
+| 内存占用 | **5-6 GB** | 10-14 GB (GPU) / 8+ GB (CPU) |
+| 合成速度 | ~0.5× 实时 | ~0.3× 实时 (GPU) / ~0.05× (CPU) |
+| 模型大小 | 3.1 GB | ~7 GB |
+| 需要 GPU | 不需要 (Apple Silicon) | 推荐 (NVIDIA) |
 
-MLX 让我们在 8GB 内存的 Mac 上流畅运行 1.7B 模型——如果用 PyTorch 跑同样的模型需要 16GB 以上内存。
+### Windows 安装
 
-**Windows / Linux 用户的替代方案：**
+```batch
+# 1. 克隆
+git clone https://github.com/Ming-H/voice-studio.git
+cd voice-studio
 
-1. **[Qwen3-TTS 原版](https://github.com/QwenLM/Qwen3-TTS)** — 基于 PyTorch，支持 Windows/Linux + NVIDIA GPU（8GB+ 显存），参考其[安装指南](https://github.com/QwenLM/Qwen3-TTS#getting-started)
+# 2. 运行安装（自动装 Python 依赖 + 检测 GPU）
+setup.bat
 
-2. **[faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts)** — 社区实时推理优化版，可能支持 Windows
+# 3. 录一段你的声音 → voice\sample.wav
 
-3. **云端 API 替代**：[ElevenLabs](https://elevenlabs.io)、[Azure 语音](https://azure.microsoft.com/en-us/products/ai-services/ai-speech)、[火山引擎语音](https://www.volcengine.com/product/voice) — 付费但跨平台
+# 4. 说话！
+voice.bat "你好，这是我的克隆声音。"
+```
 
-**未来 Windows 支持**：理论上可以通过添加 PyTorch 后端（替代 MLX）来实现，但需要大量重构且内存需求会大幅提高。欢迎贡献代码。
+**Windows 前置条件：**
+- Python 3.12+（[python.org](https://python.org) 或 `winget install Python.Python.3.12`）
+- ffmpeg（`winget install Gyan.FFmpeg`）
+- NVIDIA GPU + CUDA（推荐但不必须——CPU 也能跑，慢约 10 倍）
+- 约 10GB 可用磁盘（PyTorch 模型）
+
+> ⚠️ Windows 支持为**测试版**——代码已实现但未在所有硬件配置上充分测试。遇到问题请[提 Issue](https://github.com/Ming-H/voice-studio/issues)。
 
 ## ❓ 常见问题
 
