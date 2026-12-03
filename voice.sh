@@ -3,7 +3,7 @@
 # Usage:
 #   ./voice.sh "text"                          # Clone mode (your voice)
 #   ./voice.sh "text" --model 0.6b             # Lighter model
-#   ./voice.sh "text" --mode preset --voice chelsie  # Preset voice
+#   ./voice.sh "text" --mode preset --voice serena  # Preset voice
 #   VOICE_MODEL=0.6b ./voice.sh "text"         # Via env var
 set -e
 cd "$(dirname "$0")"
@@ -32,7 +32,7 @@ fi
 SAMPLE=$(ls voice/*.m4a voice/*.wav voice/*.mp3 2>/dev/null | head -1)
 if [ -z "$SAMPLE" ]; then
   echo "❌ No voice sample in voice/. Record 20-40s → voice/sample.m4a"
-  echo "   Or use preset mode: ./voice.sh \"text\" --mode preset --voice chelsie"
+  echo "   Or use preset mode: ./voice.sh \"text\" --mode preset --voice serena"
   exit 1
 fi
 

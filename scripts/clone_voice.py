@@ -124,7 +124,7 @@ def main():
 Examples:
   %(prog)s "Hello"                                    # Clone mode (default model)
   %(prog)s "Hello" --model 0.6b                      # Lighter model
-  %(prog)s "Hello" --mode preset --voice chelsie      # Preset voice
+  %(prog)s "Hello" --mode preset --voice serena      # Preset voice
   VOICE_MODEL=0.6b %(prog)s "Hello"                   # Via env var
         """)
     parser.add_argument("text", help="Text to synthesize")
@@ -133,8 +133,8 @@ Examples:
     parser.add_argument("--model", default=None,
                         choices=list(MODELS.keys()),
                         help="Model to use (default: base/1.7B)")
-    parser.add_argument("--voice", default="chelsie",
-                        help="Preset voice name for --mode preset (default: chelsie)")
+    parser.add_argument("--voice", default="serena",
+                        help="Preset voice name for --mode preset (default: serena)")
     parser.add_argument("--voice-dir", default=VOICE_DIR, help="Voice sample directory")
     parser.add_argument("--output-dir", default=OUTPUTS, help="Output directory")
     parser.add_argument("--language", default=None, help="Force language (Chinese/English)")
@@ -161,7 +161,7 @@ Examples:
         if not sample:
             print("Error: No voice sample found in voice/")
             print("Record 20-40 seconds → save as voice/sample.m4a")
-            print("Or use preset mode: --mode preset --voice chelsie")
+            print("Or use preset mode: --mode preset --voice serena")
             sys.exit(1)
         synthesize_clone(args.text, sample, args.output_dir, model_path, lang, backend)
 

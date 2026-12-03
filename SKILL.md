@@ -30,10 +30,10 @@ Fully offline, no API keys, no cloud.
 ### Preset mode (built-in AI voices)
 
 ```bash
-./voice.sh "Text to speak" --mode preset --voice chelsie
+./voice.sh "Text to speak" --mode preset --voice serena
 ```
 
-Available preset voices: chelsie (friendly F), cherry (cheerful F), luna (gentle F), zara (versatile F), ethan (calm M), dylan (deep M), aiden (casual M), jaxon (authoritative M), sophie (elegant F).
+Available preset voices: serena (friendly F), vivian (cheerful F), ono_anna (gentle F), ryan (versatile F), eric (calm M), dylan (deep M), aiden (casual M), uncle_fu (authoritative M), sohee (elegant F).
 
 ### Model selection
 
@@ -45,7 +45,7 @@ Available preset voices: chelsie (friendly F), cherry (cheerful F), luna (gentle
 ./voice.sh "text" --model 0.6b
 
 # For preset voices: use custom model
-./voice.sh "text" --mode preset --voice chelsie --model custom
+./voice.sh "text" --mode preset --voice serena --model custom
 ```
 
 Or via environment variable: `VOICE_MODEL=0.6b`
@@ -58,7 +58,7 @@ ls voice/*.m4a voice/*.wav voice/*.mp3 2>/dev/null
 
 If no sample:
 - Clone mode: tell user to record 20-40s → `voice/sample.m4a`
-- Preset mode: no sample needed, use `--mode preset --voice chelsie`
+- Preset mode: no sample needed, use `--mode preset --voice serena`
 
 ### Check if setup is complete
 
@@ -90,8 +90,8 @@ Then reference HyperFrames skill for video composition.
 |-----------|-----|
 | "用我的声音说XXX" / "clone my voice" | Clone mode (default) |
 | "generate a voiceover" / "配音" | Clone mode if sample exists, else preset |
-| "use a female voice" / "用女声" | Preset: `--voice chelsie` or `--voice luna` |
-| "use a male voice" / "用男声" | Preset: `--voice ethan` or `--voice dylan` |
+| "use a female voice" / "用女声" | Preset: `--voice serena` or `--voice ono_anna` |
+| "use a male voice" / "用男声" | Preset: `--voice eric` or `--voice dylan` |
 | "make a video with narration" | Voice + HyperFrames pipeline |
 
 ## Important notes

@@ -3,7 +3,7 @@ REM Voice Studio — Synthesize speech (Windows)
 REM Usage:
 REM   voice.bat "text"                          REM Clone mode (your voice)
 REM   voice.bat "text" --model 0.6b             REM Lighter model
-REM   voice.bat "text" --mode preset --voice chelsie  REM Preset voice
+REM   voice.bat "text" --mode preset --voice serena  REM Preset voice
 REM   set VOICE_MODEL=0.6b && voice.bat "text"  REM Via env var
 setlocal
 
@@ -18,7 +18,7 @@ if "%~1"=="" (
     echo.
     echo Examples:
     echo   voice.bat "Hello, this is my cloned voice."
-    echo   voice.bat "Hello" --mode preset --voice chelsie
+    echo   voice.bat "Hello" --mode preset --voice serena
     echo   voice.bat "Hello" --model 0.6b
     pause
     exit /b 1

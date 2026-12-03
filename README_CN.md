@@ -51,7 +51,7 @@ Voice Studio 支持多个 Qwen3-TTS 模型，可根据硬件和画质需求切�
 VOICE_MODEL=0.6b ./voice.sh "你好"
 
 # 使用预置音色模式
-./voice.sh "你好" --mode preset --voice chelsie
+./voice.sh "你好" --mode preset --voice serena
 ```
 
 <details>
@@ -61,15 +61,15 @@ Qwen3-TTS CustomVoice 模型包含 9 种预训练音色：
 
 | 音色 | 性别 | 风格 | 语言 |
 |------|------|------|------|
-| Chelsie | 女 | 友好、温暖 | 中/英 |
-| Cherry | 女 | 活泼、有活力 | 中/英 |
-| Luna | 女 | 温柔、舒缓 | 中/英 |
-| Zara | 女 | 多用途 | 中/英 |
-| Ethan | 男 | 沉稳、专业 | 英 |
-| Dylan | 男 | 低沉、共鸣 | 英 |
-| Aiden | 男 | 轻松、对话感 | 英 |
-| Jaxon | 男 | 权威感 | 英 |
-| Sophie | 女 | 优雅、精致 | 法/英 |
+| serena | 女 | 友好、温暖 | 中/英 |
+| vivian | 女 | 活泼、有活力 | 中/英 |
+| ono_anna | 女 | 温柔、舒缓 | 中/英 |
+| ryan | 女 | 多用途 | 中/英 |
+| eric | 男 | 沉稳、专业 | 英 |
+| dylan | 男 | 低沉、共鸣 | 英 |
+| aiden | 男 | 轻松、对话感 | 英 |
+| uncle_fu | 男 | 权威感 | 英 |
+| sohee | 女 | 优雅、精致 | 法/英 |
 
 > 需额外下载 CustomVoice 模型：`INCLUDE_PRESET=1 ./setup.sh`（增加 3.1GB）
 

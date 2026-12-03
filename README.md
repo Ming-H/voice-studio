@@ -51,7 +51,7 @@ Configure via environment variable or CLI flag:
 VOICE_MODEL=0.6b ./voice.sh "Hello"
 
 # Use preset voices instead of cloning
-VOICE_MODE=preset ./voice.sh "Hello" --voice chelsie
+VOICE_MODE=preset ./voice.sh "Hello" --voice serena
 ```
 
 <details>
@@ -61,15 +61,15 @@ Qwen3-TTS CustomVoice model includes 9 pre-trained voices:
 
 | Voice | Gender | Style | Languages |
 |-------|--------|-------|-----------|
-| Chelsie | Female | Friendly, warm | EN, ZH |
-| Ethan | Male | Calm, professional | EN |
-| Cherry | Female | Cheerful, energetic | ZH, EN |
-| Dylan | Male | Deep, resonant | EN |
-| Sophie | Female | Elegant, refined | FR, EN |
-| Aiden | Male | Casual, conversational | EN |
-| Luna | Female | Gentle, soothing | ZH, EN |
-| Jaxon | Male | Authoritative | EN |
-| Zara | Female | Versatile | ZH, EN |
+| serena | Female | Friendly, warm | EN, ZH |
+| eric | Male | Calm, professional | EN |
+| vivian | Female | Cheerful, energetic | ZH, EN |
+| dylan | Male | Deep, resonant | EN |
+| sohee | Female | Elegant, refined | FR, EN |
+| aiden | Male | Casual, conversational | EN |
+| ono_anna | Female | Gentle, soothing | ZH, EN |
+| uncle_fu | Male | Authoritative | EN |
+| ryan | Female | Versatile | ZH, EN |
 
 > Requires the CustomVoice model: `INCLUDE_PRESET=1 ./setup.sh` (adds 3.1GB download)
 
