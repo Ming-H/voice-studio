@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+
+# Model weights (3.1GB, users download via setup.sh)
+engine/models/
+
+# Voice samples (personal, never upload)
+voice/*.m4a
+voice/*.wav
+voice/*.mp3
+voice/_work.wav
+
+# Generated audio/video (personal output)
+outputs/
+
+# System
+.DS_Store
+*.log
+
+# HyperFrames projects (if user creates them here)
+film/
+renders/
+node_modules/
