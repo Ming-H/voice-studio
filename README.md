@@ -24,17 +24,13 @@ Voice Studio is a local voice cloning tool that runs entirely on your Mac. Recor
 
 Pair it with [HyperFrames](https://github.com/heygen-com/hyperframes) to produce **complete narrated videos** from a single sentence.
 
-```
-┌──────────────┐     ┌─────────────────┐     ┌──────────────────┐
-│ 30s recording │ ──→ │ Voice Clone     │ ──→ │ Any text as      │
-│ (your voice)  │     │ (Qwen3-TTS+MLX) │     │ speech (.wav)    │
-└──────────────┘     └─────────────────┘     └────────┬─────────┘
-                                                      │ optional
-                                              ┌───────▼────────┐
-                                              │ HyperFrames    │
-                                              │ → Video (.mp4) │
-                                              └────────────────┘
-```
+<div align="center">
+
+### 🎙️ → 🧠 → 🔊 → 🎬
+
+**30s Recording** → **Voice Clone** → **Any Text as Speech** → ~~optional~~ **Video**
+
+</div>
 
 ### Why Voice Studio?
 
@@ -59,7 +55,8 @@ Pair it with [HyperFrames](https://github.com/heygen-com/hyperframes) to produce
 | RAM | 8GB minimum (16GB recommended) |
 | Internet | Only for initial setup |
 
-> ⚠️ **Windows / Linux users**: This project currently **does not support** Windows or Linux. See [Windows & Linux Support](#-windows--linux-support) below for alternatives.
+> ✅ **Windows users**: Now supported! Run `setup.bat` to install.
+> ⚠️ **Linux users**: Not yet supported. See the original [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) for alternatives.
 
 ### Installation (one command)
 
