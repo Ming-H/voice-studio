@@ -51,10 +51,15 @@ Voice Studio 是一个本地声音克隆工具，完全在你的 Mac 上运行�
 
 ### 前置条件
 
-- Apple Silicon Mac（M1、M2、M3 或 M4）
-- 已安装 [Homebrew](https://brew.sh)
-- 约 4GB 可用磁盘空间（模型文件）
-- 仅首次安装需要网络
+| 需求 | 说明 |
+|------|------|
+| 操作系统 | macOS + Apple Silicon（**M1 / M2 / M3 / M4**） |
+| Homebrew | [brew.sh](https://brew.sh) |
+| 磁盘空间 | 约 4GB（模型文件） |
+| 内存 | 最低 8GB（推荐 16GB） |
+| 网络 | 仅首次安装需要 |
+
+> ⚠️ **Windows / Linux 用户**：本项目目前**不支持** Windows 和 Linux。替代方案见下方[平台支持](#-平台支持)章节。
 
 ### 一键安装
 
@@ -210,6 +215,40 @@ outputs/audio_NNN.wav（你的克隆声音）
 
 模型使用**零样本声音克隆**技术：从你的样本中分析声音特征（音色、语速、语调），然后将这些特征应用到目标文字的合成中。无需微调训练。
 
+## 💻 平台支持
+
+| 平台 | 状态 | 说明 |
+|------|------|------|
+| macOS (Apple Silicon M1/M2/M3/M4) | ✅ **完整支持** | 本项目 |
+| macOS (Intel 芯片) | ❌ 不支持 | MLX 框架仅支持 Apple Silicon |
+| Windows | ❌ 不支持 | 替代方案见下方 |
+| Linux (NVIDIA GPU) | ⚠️ 可通过原版实现 | 替代方案见下方 |
+
+### Windows 和 Linux 用户怎么办？
+
+本项目目前**不支持 Windows 和 Linux**，因为它依赖 Apple 的 [MLX](https://github.com/ml-explore/mlx) 框架（仅限 Apple Silicon）。
+
+**为什么用 MLX？**
+
+| | MLX（本项目） | PyTorch（原版） |
+|---|---|---|
+| 内存占用 | **2-3 GB**（8bit 量化） | 10+ GB（全精度） |
+| 速度 | **快**（统一内存架构） | 较慢（CPU/GPU 分离） |
+| 支持平台 | 仅 Mac | Windows/Linux/Mac |
+| 发热 | 低（40-50°C） | 高（80-90°C） |
+
+MLX 让我们在 8GB 内存的 Mac 上流畅运行 1.7B 模型——如果用 PyTorch 跑同样的模型需要 16GB 以上内存。
+
+**Windows / Linux 用户的替代方案：**
+
+1. **[Qwen3-TTS 原版](https://github.com/QwenLM/Qwen3-TTS)** — 基于 PyTorch，支持 Windows/Linux + NVIDIA GPU（8GB+ 显存），参考其[安装指南](https://github.com/QwenLM/Qwen3-TTS#getting-started)
+
+2. **[faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts)** — 社区实时推理优化版，可能支持 Windows
+
+3. **云端 API 替代**：[ElevenLabs](https://elevenlabs.io)、[Azure 语音](https://azure.microsoft.com/en-us/products/ai-services/ai-speech)、[火山引擎语音](https://www.volcengine.com/product/voice) — 付费但跨平台
+
+**未来 Windows 支持**：理论上可以通过添加 PyTorch 后端（替代 MLX）来实现，但需要大量重构且内存需求会大幅提高。欢迎贡献代码。
+
 ## ❓ 常见问题
 
 <details>
@@ -238,13 +277,6 @@ outputs/audio_NNN.wav（你的克隆声音）
 | 限制 | 无 | 字符配额 |
 
 如果追求最高质量且不介意云端处理，用商业服务。如果想要免费、隐私、无限制，用 Voice Studio。
-
-</details>
-
-<details>
-<summary>能在 Linux 或 Windows 上用吗？</summary>
-
-目前仅支持 Apple Silicon（M1/M2/M3/M4），因为使用了 Apple 的 MLX 框架。Linux/Windows + NVIDIA GPU 用户请参考原始 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) 仓库的 PyTorch 安装方式。
 
 </details>
 

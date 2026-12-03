@@ -51,10 +51,15 @@ Pair it with [HyperFrames](https://github.com/heygen-com/hyperframes) to produce
 
 ### Prerequisites
 
-- Mac with Apple Silicon (M1, M2, M3, or M4)
-- [Homebrew](https://brew.sh) installed
-- ~4GB free disk space (for model)
-- Internet connection for initial setup only
+| Requirement | Details |
+|-------------|---------|
+| OS | macOS with Apple Silicon (**M1 / M2 / M3 / M4**) |
+| Homebrew | [brew.sh](https://brew.sh) |
+| Disk space | ~4GB (for model weights) |
+| RAM | 8GB minimum (16GB recommended) |
+| Internet | Only for initial setup |
+
+> ⚠️ **Windows / Linux users**: This project currently **does not support** Windows or Linux. See [Windows & Linux Support](#-windows--linux-support) below for alternatives.
 
 ### Installation (one command)
 
@@ -210,6 +215,40 @@ outputs/audio_NNN.wav (your cloned voice)
 
 The model uses **zero-shot voice cloning**: it analyzes your voice characteristics from the sample (timbre, pace, intonation) and applies them to synthesize the target text. No fine-tuning required.
 
+## 💻 Platform Support
+
+| Platform | Status | Notes |
+|----------|--------|-------|
+| macOS (Apple Silicon M1/M2/M3/M4) | ✅ **Fully supported** | This project |
+| macOS (Intel) | ❌ Not supported | MLX requires Apple Silicon |
+| Windows | ❌ Not supported | See below for alternatives |
+| Linux (NVIDIA GPU) | ⚠️ Possible via original repo | See below |
+
+### Windows & Linux Support
+
+This project **does not currently support Windows or Linux** because it relies on Apple's [MLX](https://github.com/ml-explore/mlx) framework, which is exclusive to Apple Silicon.
+
+**Why MLX?**
+
+| | MLX (this project) | PyTorch (original repo) |
+|---|---|---|
+| RAM usage | **2-3 GB** (8-bit quantized) | 10+ GB (full precision) |
+| Speed | **Fast** (unified memory) | Slower (CPU/GPU split) |
+| Platform | Mac only | Windows/Linux/Mac |
+| Heat | Low (40-50°C) | High (80-90°C) |
+
+MLX lets us run a 1.7B model comfortably on an 8GB Mac — PyTorch would need 16GB+ for the same model.
+
+**Alternatives for Windows/Linux users:**
+
+1. **[Qwen3-TTS (original)](https://github.com/QwenLM/Qwen3-TTS)** — PyTorch-based, works on Windows/Linux with NVIDIA GPU (8GB+ VRAM). Follow their [installation guide](https://github.com/QwenLM/Qwen3-TTS#getting-started).
+
+2. **[faster-qwen3-tts](https://github.com/andimarafioti/faster-qwen3-tts)** — Community real-time inference optimization, may work on Windows.
+
+3. **Cloud API alternatives**: [ElevenLabs](https://elevenlabs.io), [Azure Speech](https://azure.microsoft.com/en-us/products/ai-services/ai-speech), or [Volcano Engine TTS](https://www.volcengine.com/product/voice) — paid but cross-platform.
+
+**Future Windows support**: Theoretically possible by adding a PyTorch backend (replacing MLX), but it would require significant refactoring and much higher RAM. Contributions welcome if you want to tackle this.
+
 ## ❓ FAQ
 
 <details>
@@ -238,13 +277,6 @@ Technically yes (the model doesn't distinguish), but **please obtain their conse
 | Rate limit | None | Character quotas |
 
 If you need the absolute best quality and don't mind cloud processing, use a commercial service. If you want free, private, and unlimited, use Voice Studio.
-
-</details>
-
-<details>
-<summary>Can I use this on Linux or Windows?</summary>
-
-Currently this project targets Apple Silicon (M1/M2/M3/M4) because it uses Apple's MLX framework. For Linux/Windows with NVIDIA GPUs, see the original [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) repo for PyTorch installation.
 
 </details>
 
