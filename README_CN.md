@@ -23,7 +23,57 @@
 
 ## 项目概述
 
-Voice Studio 让你从一段简短的录音（20-40 秒）中创建自己声音的合成副本，然后用这个副本朗读任意文字。整个流程——从声音编码到语音合成——全部在你的本地机器上执行，确保你的生物特征数据永远不会离开你的硬件。
+Voice Studio 提供两种语音合成模式：
+
+1. **声音克隆（零样本）** — 录制 20-40 秒自己的声音，系统提取说话人嵌入后即可用你的声音合成任意文字
+2. **预置音色** — 使用 Qwen3-TTS 内置的 9 种音色（不同性别/年龄/风格），无需录音
+
+整个流程在你的本地机器上执行，无生物特征数据外传。
+
+### 模型选择
+
+Voice Studio 支持多个 Qwen3-TTS 模型，可根据硬件和画质需求切换：
+
+| 模型 | 参数量 | 磁盘 | 内存 (MLX) | 画质 | 适用场景 |
+|------|--------|------|-----------|------|---------|
+| **1.7B Base** *(默认)* | 1.7B | 3.1 GB | 5-6 GB | 高 | 画质与资源的最佳平衡 |
+| 0.6B Base | 0.6B | 1.2 GB | 3-4 GB | 良好 | 低内存设备（8GB Mac） |
+| 1.7B CustomVoice | 1.7B | 3.1 GB | 5-6 GB | 高 | 预置音色 + 情感控制 |
+| 1.7B VoiceDesign | 1.7B | 3.1 GB | 5-6 GB | 高 | 从文字描述生成声音 |
+
+通过环境变量或 CLI 参数配置：
+
+```bash
+# 使用默认模型（1.7B Base）
+./voice.sh "你好"
+
+# 使用轻量模型（0.6B）
+VOICE_MODEL=0.6b ./voice.sh "你好"
+
+# 使用预置音色模式
+./voice.sh "你好" --mode preset --voice chelsie
+```
+
+<details>
+<summary>可用预置音色</summary>
+
+Qwen3-TTS CustomVoice 模型包含 9 种预训练音色：
+
+| 音色 | 性别 | 风格 | 语言 |
+|------|------|------|------|
+| Chelsie | 女 | 友好、温暖 | 中/英 |
+| Cherry | 女 | 活泼、有活力 | 中/英 |
+| Luna | 女 | 温柔、舒缓 | 中/英 |
+| Zara | 女 | 多用途 | 中/英 |
+| Ethan | 男 | 沉稳、专业 | 英 |
+| Dylan | 男 | 低沉、共鸣 | 英 |
+| Aiden | 男 | 轻松、对话感 | 英 |
+| Jaxon | 男 | 权威感 | 英 |
+| Sophie | 女 | 优雅、精致 | 法/英 |
+
+> 需要 `1.7B-CustomVoice` 模型（下载：`VOICE_MODEL=customvoice ./setup.sh`）
+
+</details>
 
 ### 技术架构
 
@@ -31,10 +81,10 @@ Voice Studio 让你从一段简短的录音（20-40 秒）中创建自己声音�
 
 | 后端 | 平台 | 框架 | 模型格式 | 内存占用 |
 |------|------|------|---------|---------|
-| MLX | macOS (Apple Silicon) | [MLX](https://github.com/ml-explore/mlx) | 8bit 量化 | 5-6 GB |
-| PyTorch | Windows / Linux | [PyTorch](https://pytorch.org) | BFloat16 | 10-14 GB |
+| MLX | macOS (Apple Silicon) | [MLX](https://github.com/ml-explore/mlx) | 8bit 量化 | 5-6 GB (1.7B) |
+| PyTorch | Windows / Linux | [PyTorch](https://pytorch.org) | BFloat16 | 10-14 GB (1.7B) |
 
-两个后端运行相同的底层模型——**Qwen3-TTS 1.7B Base**（12Hz 语音分词器）——但利用平台特定的优化。在 Apple Silicon 上，MLX 的统一内存架构使 8bit 推理在 8GB 内存内高效运行。在 Windows 上，PyTorch CUDA 加速提供更广泛的硬件兼容性。
+在 Apple Silicon 上，MLX 统一内存架构使 8bit 推理在 8GB 内存内高效运行。在 Windows 上，PyTorch CUDA 加速提供更广泛的硬件兼容性。
 
 ### 零样本声音克隆
 
@@ -42,10 +92,11 @@ Voice Studio 让你从一段简短的录音（20-40 秒）中创建自己声音�
 
 ### 应用场景
 
-- **内容创作者** — 为视频生成配音，无需每次录制
+- **内容创作者** — 用自己的声音或预置音色为视频生成配音
 - **开发者** — 通过 CLI 或 AI Agent 将语音合成集成到自动化流程中
 - **无障碍** — 为文本转语音应用创建个性化合成声音
-- **多语言** — 从单一声音样本生成多语言旁白
+- **多语言** — 从单一声音样本生成 10 种语言的旁白
+- **快速原型** — 先用预置音色验证效果，再切换到克隆声音
 
 ---
 

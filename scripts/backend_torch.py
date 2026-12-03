@@ -1,23 +1,15 @@
 """PyTorch backend for Windows/Linux — uses the official qwen-tts package."""
 import os
+import glob
 import subprocess
 import sys
 
 
-def synthesize(text: str, voice_sample: str, output_dir: str, language: str = "Chinese"):
-    """Synthesize speech using Qwen3-TTS PyTorch backend.
-
-    Args:
-        text: Text to synthesize
-        voice_sample: Path to reference audio file
-        output_dir: Directory for output wav
-        language: "Chinese" or "English"
-    """
+def _load_model(model_id: str):
+    """Load Qwen3-TTS model via PyTorch."""
     import torch
-    import soundfile as sf
     from qwen_tts import Qwen3TTSModel
 
-    # Detect GPU
     if torch.cuda.is_available():
         device = "cuda:0"
         dtype = torch.bfloat16
@@ -27,16 +19,27 @@ def synthesize(text: str, voice_sample: str, output_dir: str, language: str = "C
         dtype = torch.float32
         print("No GPU detected, using CPU (will be slow)")
 
-    # Load model
-    model_name = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
-    print(f"Loading {model_name}...")
-    model = Qwen3TTSModel.from_pretrained(
-        model_name,
-        device_map=device,
-        dtype=dtype,
-    )
+    print(f"Loading {model_id}...")
+    return Qwen3TTSModel.from_pretrained(model_id, device_map=device, dtype=dtype)
 
-    # Convert voice sample to WAV if needed
+
+def _save_output(wavs, sr, output_dir):
+    """Save audio to next available file."""
+    import soundfile as sf
+    os.makedirs(output_dir, exist_ok=True)
+    existing = glob.glob(os.path.join(output_dir, "audio_*.wav"))
+    out_path = os.path.join(output_dir, f"audio_{len(existing):03d}.wav")
+    sf.write(out_path, wavs[0], sr)
+    return out_path
+
+
+def synthesize_clone(text: str, voice_sample: str, output_dir: str,
+                     model_id: str = "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+                     language: str = "Chinese"):
+    """Clone mode: synthesize text in the user's voice."""
+    model = _load_model(model_id)
+
+    # Convert sample if needed
     if not voice_sample.endswith(".wav"):
         wav_path = voice_sample.rsplit(".", 1)[0] + "_converted.wav"
         subprocess.run([
@@ -45,22 +48,22 @@ def synthesize(text: str, voice_sample: str, output_dir: str, language: str = "C
         ], check=True)
         voice_sample = wav_path
 
-    # Generate
-    print(f"Synthesizing: {text[:50]}...")
-    os.makedirs(output_dir, exist_ok=True)
-
+    print(f"Synthesizing (clone): {text[:50]}...")
     wavs, sr = model.generate_voice_clone(
-        text=text,
-        language=language,
-        ref_audio=voice_sample,
-        ref_text="",  # Empty = auto-detect from audio
+        text=text, language=language,
+        ref_audio=voice_sample, ref_text="",
     )
+    return _save_output(wavs, sr, output_dir)
 
-    # Save
-    import glob
-    existing = glob.glob(os.path.join(output_dir, "audio_*.wav"))
-    idx = len(existing)
-    out_path = os.path.join(output_dir, f"audio_{idx:03d}.wav")
-    sf.write(out_path, wavs[0], sr)
-    print(f"Done → {out_path}")
-    return out_path
+
+def synthesize_preset(text: str, voice_name: str, output_dir: str,
+                      model_id: str = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+                      language: str = "Chinese"):
+    """Preset mode: use a built-in Qwen3-TTS voice."""
+    model = _load_model(model_id)
+
+    print(f"Synthesizing (preset: {voice_name}): {text[:50]}...")
+    wavs, sr = model.generate_custom_voice(
+        text=text, voice=voice_name, language=language,
+    )
+    return _save_output(wavs, sr, output_dir)

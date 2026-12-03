@@ -23,7 +23,57 @@ A cross-platform voice cloning system that performs zero-shot text-to-speech syn
 
 ## Overview
 
-Voice Studio enables you to create a synthetic replica of your voice from a short audio sample (20-40 seconds), then use that replica to narrate any text. The entire pipeline — from voice encoding to speech synthesis — executes on your local machine, ensuring your biometric data never leaves your hardware.
+Voice Studio provides two speech synthesis modes:
+
+1. **Voice Cloning (zero-shot)** — Record 20-40 seconds of your own voice; the system extracts speaker embeddings and synthesizes any text in your voice
+2. **Preset Voices** — Use built-in voices from Qwen3-TTS (9 voices across different genders, ages, and styles) — no recording required
+
+The entire pipeline executes on your local machine. No biometric data or generated audio is transmitted externally.
+
+### Model Selection
+
+Voice Studio supports multiple Qwen3-TTS models depending on your hardware and quality requirements:
+
+| Model | Parameters | Disk Size | Memory (MLX) | Quality | Use Case |
+|-------|-----------|-----------|-------------|---------|----------|
+| **1.7B Base** *(default)* | 1.7B | 3.1 GB | 5-6 GB | High | Best balance of quality and resource usage |
+| 0.6B Base | 0.6B | 1.2 GB | 3-4 GB | Good | Low-memory machines (8GB Mac) |
+| 1.7B CustomVoice | 1.7B | 3.1 GB | 5-6 GB | High | Preset voices with emotion control |
+| 1.7B VoiceDesign | 1.7B | 3.1 GB | 5-6 GB | High | Design voices from text descriptions |
+
+Configure via environment variable or CLI flag:
+
+```bash
+# Use default (1.7B Base)
+./voice.sh "Hello"
+
+# Use lighter model (0.6B)
+VOICE_MODEL=0.6b ./voice.sh "Hello"
+
+# Use preset voices instead of cloning
+VOICE_MODE=preset ./voice.sh "Hello" --voice chelsie
+```
+
+<details>
+<summary>Available preset voices</summary>
+
+Qwen3-TTS CustomVoice model includes 9 pre-trained voices:
+
+| Voice | Gender | Style | Languages |
+|-------|--------|-------|-----------|
+| Chelsie | Female | Friendly, warm | EN, ZH |
+| Ethan | Male | Calm, professional | EN |
+| Cherry | Female | Cheerful, energetic | ZH, EN |
+| Dylan | Male | Deep, resonant | EN |
+| Sophie | Female | Elegant, refined | FR, EN |
+| Aiden | Male | Casual, conversational | EN |
+| Luna | Female | Gentle, soothing | ZH, EN |
+| Jaxon | Male | Authoritative | EN |
+| Zara | Female | Versatile | ZH, EN |
+
+> Requires the `1.7B-CustomVoice` model (download: `VOICE_MODEL=customvoice ./setup.sh`)
+
+</details>
 
 ### Technical Architecture
 
@@ -31,10 +81,10 @@ The system employs a dual-backend architecture with automatic platform detection
 
 | Backend | Platform | Framework | Model Format | Memory Footprint |
 |---------|----------|-----------|--------------|-----------------|
-| MLX | macOS (Apple Silicon) | [MLX](https://github.com/ml-explore/mlx) | 8-bit quantized | 5-6 GB |
-| PyTorch | Windows / Linux | [PyTorch](https://pytorch.org) | BFloat16 | 10-14 GB |
+| MLX | macOS (Apple Silicon) | [MLX](https://github.com/ml-explore/mlx) | 8-bit quantized | 5-6 GB (1.7B) |
+| PyTorch | Windows / Linux | [PyTorch](https://pytorch.org) | BFloat16 | 10-14 GB (1.7B) |
 
-Both backends run the same underlying model — **Qwen3-TTS 1.7B Base** with the 12Hz speech tokenizer — but leverage platform-specific optimizations. On Apple Silicon, MLX's unified memory architecture enables efficient 8-bit inference within 8GB RAM. On Windows, PyTorch with CUDA acceleration provides wider hardware compatibility.
+On Apple Silicon, MLX's unified memory architecture enables efficient 8-bit inference within 8GB RAM. On Windows, PyTorch with CUDA acceleration provides wider hardware compatibility.
 
 ### Zero-Shot Voice Cloning
 
@@ -42,10 +92,11 @@ Unlike fine-tuning approaches that require extensive training data and compute, 
 
 ### Use Cases
 
-- **Content creators** — Generate voiceovers for videos without recording each session
+- **Content creators** — Generate voiceovers with your own voice or preset voices
 - **Developers** — Integrate voice synthesis into automated pipelines via CLI or AI agents
 - **Accessibility** — Create personalized synthetic voices for text-to-speech applications
-- **Localization** — Produce multilingual narration from a single voice sample
+- **Localization** — Produce multilingual narration (10 languages supported)
+- **Rapid prototyping** — Use preset voices for immediate results; switch to cloned voice later
 
 ---
 
