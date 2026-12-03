@@ -66,46 +66,59 @@ uv pip install -p .venv/bin/python -r requirements.txt --quiet
 info "Python environment ready"
 cd "$ROOT"
 
-# ─── 6. Download model (3.1GB) ──────────────────────────────
-MODEL_DIR="engine/models/Qwen3-TTS-12Hz-1.7B-Base-8bit"
-MODEL_FILE="$MODEL_DIR/model.safetensors"
-MODEL_URL="https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit/resolve/main/model.safetensors"
+# ─── 6. Download models ──────────────────────────────────────
+# Function to download a model from HuggingFace
+download_model() {
+  local MODEL_NAME="$1"   # e.g. Qwen3-TTS-12Hz-1.7B-Base-8bit
+  local MODEL_DIR="engine/models/$MODEL_NAME"
+  local HF_BASE="https://huggingface.co/mlx-community/$MODEL_NAME/resolve/main"
 
-if [ -f "$MODEL_FILE" ] && [ $(stat -f%z "$MODEL_FILE" 2>/dev/null || echo 0) -gt 2000000000 ]; then
-  info "Model already exists (skipping download)"
-else
+  if [ -f "$MODEL_DIR/model.safetensors" ] && [ $(stat -f%z "$MODEL_DIR/model.safetensors" 2>/dev/null || echo 0) -gt 2000000000 ]; then
+    info "$MODEL_NAME already exists (skipping)"
+    return 0
+  fi
+
   echo ""
-  info "Downloading Qwen3-TTS model (~3.1GB)..."
+  info "Downloading $MODEL_NAME (~3.1GB)..."
   warn "This may take 5-15 min depending on your connection"
-  warn "If download fails, try: export HTTPS_PROXY=your_proxy && ./setup.sh"
 
   mkdir -p "$MODEL_DIR"
 
-  # Download main weights with curl (resumable, 20 retries)
+  # Main weights (resumable, 20 retries)
   curl -sSL -C - --retry 20 --retry-all-errors --retry-delay 3 \
-    -o "$MODEL_FILE" "$MODEL_URL" \
-    || fail "Model download failed. Check your network or set HTTPS_PROXY"
+    -o "$MODEL_DIR/model.safetensors" "$HF_BASE/model.safetensors" \
+    || { warn "$MODEL_NAME download failed"; return 1; }
 
-  # Download supporting files (config, tokenizer, etc.)
+  # Supporting files
   for f in config.json generation_config.json preprocessor_config.json \
            tokenizer_config.json vocab.json merges.txt model.safetensors.index.json; do
-    curl -sSL --retry 5 -o "$MODEL_DIR/$f" \
-      "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit/resolve/main/$f" \
-      2>/dev/null || warn "Optional file $f not downloaded (may still work)"
+    curl -sSL --retry 5 -o "$MODEL_DIR/$f" "$HF_BASE/$f" \
+      2>/dev/null || warn "Optional file $f not downloaded"
   done
 
-  # Download speech tokenizer
+  # Speech tokenizer
   mkdir -p "$MODEL_DIR/speech_tokenizer"
   for f in config.json special_tokens_map.json tokenizer.json tokenizer_config.json; do
-    curl -sSL --retry 5 -o "$MODEL_DIR/speech_tokenizer/$f" \
-      "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit/resolve/main/speech_tokenizer/$f" \
+    curl -sSL --retry 5 -o "$MODEL_DIR/speech_tokenizer/$f" "$HF_BASE/speech_tokenizer/$f" \
       2>/dev/null || true
   done
   curl -sSL --retry 10 -o "$MODEL_DIR/speech_tokenizer/model.safetensors" \
-    "https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit/resolve/main/speech_tokenizer/model.safetensors" \
+    "$HF_BASE/speech_tokenizer/model.safetensors" \
     2>/dev/null || true
 
-  info "Model downloaded: $(du -sh "$MODEL_DIR" | cut -f1)"
+  info "Downloaded: $(du -sh "$MODEL_DIR" | cut -f1)"
+}
+
+# 6a. Base model (required — voice cloning)
+download_model "Qwen3-TTS-12Hz-1.7B-Base-8bit" || fail "Base model is required"
+
+# 6b. CustomVoice model (optional — preset voices)
+if [ "$INCLUDE_PRESET" = "1" ] || [ "$VOICE_MODEL" = "custom" ]; then
+  download_model "Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit" || warn "CustomVoice model failed (preset voices won't work, clone mode still OK)"
+else
+  echo ""
+  info "Preset voice model (CustomVoice) not included by default."
+  info "To enable preset voices: INCLUDE_PRESET=1 ./setup.sh"
 fi
 
 # ─── 7. Check for voice sample ──────────────────────────────

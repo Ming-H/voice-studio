@@ -36,9 +36,9 @@ Voice Studio supports multiple Qwen3-TTS models depending on your hardware and q
 
 | Model | Parameters | Disk Size | Memory (MLX) | Quality | Use Case |
 |-------|-----------|-----------|-------------|---------|----------|
-| **1.7B Base** *(default)* | 1.7B | 3.1 GB | 5-6 GB | High | Best balance of quality and resource usage |
+| **1.7B Base** *(default)* | 1.7B | 3.1 GB | 5-6 GB | High | Best quality/resource balance. **Downloaded by setup.sh** |
 | 0.6B Base | 0.6B | 1.2 GB | 3-4 GB | Good | Low-memory machines (8GB Mac) |
-| 1.7B CustomVoice | 1.7B | 3.1 GB | 5-6 GB | High | Preset voices with emotion control |
+| 1.7B CustomVoice | 1.7B | 3.1 GB | 5-6 GB | High | 9 preset voices. **Requires `INCLUDE_PRESET=1 ./setup.sh`** |
 | 1.7B VoiceDesign | 1.7B | 3.1 GB | 5-6 GB | High | Design voices from text descriptions |
 
 Configure via environment variable or CLI flag:
@@ -71,7 +71,7 @@ Qwen3-TTS CustomVoice model includes 9 pre-trained voices:
 | Jaxon | Male | Authoritative | EN |
 | Zara | Female | Versatile | ZH, EN |
 
-> Requires the `1.7B-CustomVoice` model (download: `VOICE_MODEL=customvoice ./setup.sh`)
+> Requires the CustomVoice model: `INCLUDE_PRESET=1 ./setup.sh` (adds 3.1GB download)
 
 </details>
 

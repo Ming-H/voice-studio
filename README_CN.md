@@ -36,9 +36,9 @@ Voice Studio 支持多个 Qwen3-TTS 模型，可根据硬件和画质需求切�
 
 | 模型 | 参数量 | 磁盘 | 内存 (MLX) | 画质 | 适用场景 |
 |------|--------|------|-----------|------|---------|
-| **1.7B Base** *(默认)* | 1.7B | 3.1 GB | 5-6 GB | 高 | 画质与资源的最佳平衡 |
+| **1.7B Base** *(默认)* | 1.7B | 3.1 GB | 5-6 GB | 高 | 画质与资源最佳平衡。**setup.sh 默认下载** |
 | 0.6B Base | 0.6B | 1.2 GB | 3-4 GB | 良好 | 低内存设备（8GB Mac） |
-| 1.7B CustomVoice | 1.7B | 3.1 GB | 5-6 GB | 高 | 预置音色 + 情感控制 |
+| 1.7B CustomVoice | 1.7B | 3.1 GB | 5-6 GB | 高 | 9 种预置音色。**需 `INCLUDE_PRESET=1 ./setup.sh` 额外下载** |
 | 1.7B VoiceDesign | 1.7B | 3.1 GB | 5-6 GB | 高 | 从文字描述生成声音 |
 
 通过环境变量或 CLI 参数配置：
@@ -71,7 +71,7 @@ Qwen3-TTS CustomVoice 模型包含 9 种预训练音色：
 | Jaxon | 男 | 权威感 | 英 |
 | Sophie | 女 | 优雅、精致 | 法/英 |
 
-> 需要 `1.7B-CustomVoice` 模型（下载：`VOICE_MODEL=customvoice ./setup.sh`）
+> 需额外下载 CustomVoice 模型：`INCLUDE_PRESET=1 ./setup.sh`（增加 3.1GB）
 
 </details>
 
