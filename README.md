@@ -5,119 +5,288 @@
 **Clone your voice. Speak any text. Fully offline on your Mac.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/Platform-Apple_Silicon-7c3aed.svg)]()
-[![Offline](https://img.shields.io/badge/Mode-Fully_Offline-green.svg)]()
-[![Cost](https://img.shields.io/badge/Cost-¥0-success.svg)]()
+[![Platform](https://img.shields.io/badge/Platform-Apple_Silicon_M1/M2/M3/M4-7c3aed.svg)]()
+[![Mode](https://img.shields.io/badge/Mode-Fully_Offline-green.svg)]()
+[![Cost](https://img.shields.io/badge/Cost-$0_forever-success.svg)]()
+[![Model](https://img.shields.io/badge/Model-Qwen3--TTS_1.7B-orange.svg)]()
 
-No API keys. No cloud upload. Your voice never leaves your machine.
+[English](README.md) | [中文文档](README_CN.md)
+
+**No API keys. No cloud upload. Your voice never leaves your machine.**
 
 </div>
 
 ---
 
-## What is this?
+## 📖 Overview
 
-Voice Studio lets you **clone your own voice** from a 30-second recording, then synthesize any text in that voice — all running locally on your Mac using [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (Alibaba's open-source speech model, optimized for Apple Silicon via [MLX](https://github.com/ml-explore/mlx)).
+Voice Studio is a local voice cloning tool that runs entirely on your Mac. Record 20-40 seconds of your voice, and it can then synthesize **any text** in that voice — using Alibaba's open-source [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) model, optimized for Apple Silicon via [MLX](https://github.com/ml-explore/mlx).
 
 Pair it with [HyperFrames](https://github.com/heygen-com/hyperframes) to produce **complete narrated videos** from a single sentence.
 
 ```
-30s recording → cloned voice → any text as audio → (optional) animated video
+┌──────────────┐     ┌─────────────────┐     ┌──────────────────┐
+│ 30s recording │ ──→ │ Voice Clone     │ ──→ │ Any text as      │
+│ (your voice)  │     │ (Qwen3-TTS+MLX) │     │ speech (.wav)    │
+└──────────────┘     └─────────────────┘     └────────┬─────────┘
+                                                      │ optional
+                                              ┌───────▼────────┐
+                                              │ HyperFrames    │
+                                              │ → Video (.mp4) │
+                                              └────────────────┘
 ```
 
-## Quick Start
+### Why Voice Studio?
+
+| Feature | Voice Studio | Cloud TTS API | Other local tools |
+|---------|:---:|:---:|:---:|
+| Cost | **$0 forever** | Per-character fees | Free |
+| Privacy | **Never leaves your Mac** | Uploaded to cloud | Local |
+| Internet needed | **No** (after setup) | Always | Varies |
+| Voice quality | Good | Best | Varies |
+| API key needed | **No** | Yes | No |
+| RAM usage | 5-6 GB | 0 (cloud) | Varies |
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Mac with Apple Silicon (M1, M2, M3, or M4)
+- [Homebrew](https://brew.sh) installed
+- ~4GB free disk space (for model)
+- Internet connection for initial setup only
+
+### Installation (one command)
 
 ```bash
-# 1. Clone
+# 1. Clone this repo
 git clone https://github.com/Ming-H/voice-studio.git
 cd voice-studio
 
-# 2. One-command setup (installs deps + downloads 3.1GB model)
+# 2. Run setup (auto-installs everything + downloads model)
 ./setup.sh
-
-# 3. Record 20-40s of your voice → save as voice/sample.m4a
-#    (setup.sh will guide you)
-
-# 4. Speak!
-./voice.sh "Hello, this is my cloned voice speaking."
-# → outputs/audio_000.wav
 ```
 
-## Recording your voice sample
+`setup.sh` handles:
+- ✅ Checks Apple Silicon platform
+- ✅ Installs ffmpeg (via Homebrew)
+- ✅ Installs uv (Python package manager)
+- ✅ Creates Python 3.13 virtual environment
+- ✅ Installs all dependencies (mlx-audio, etc.)
+- ✅ Downloads Qwen3-TTS 1.7B model (~3.1GB, resumable with 20 retries)
+- ✅ Runs a test synthesis (if voice sample exists)
 
-The quality of your clone depends on the quality of your sample:
+### Record your voice
 
-| Do | Don't |
-|----|-------|
-| Record 20-40 seconds | Less than 15 seconds |
-| Quiet room, no echo | Background music, fans, street noise |
-| Phone one fist from mouth | Too close (pops) or too far (echo) |
-| Natural pace and tone | Monotone reading or exaggerated acting |
-| Any neutral text | Technical jargon or unusual words |
+After setup, you'll be prompted to record a voice sample:
 
-**Sample script to read** (~30 seconds):
+1. Open **Voice Memos** (or any recorder app)
+2. Read any text naturally for **20-40 seconds**
+3. Export/save as `voice/sample.m4a`
+
+<details>
+<summary>📋 Recommended reading script (click to expand)</summary>
 
 > "Hello, welcome to my channel. Today I want to share something interesting with you. Over the past year, technology has changed how we work and live. In the next few minutes, I'll walk you through my thoughts and observations. I hope you find this helpful."
 
-## Performance
+Or in Chinese:
 
-Tested on M1 MacBook Air 8GB:
+> "大家好，欢迎来到我的频道。今天我想和你分享一些有趣的事情。在过去的一年里，科技改变了我们的工作和生活方式。在接下来的几分钟里，我会带你了解我的思考和观察。希望对你有帮助。"
+
+</details>
+
+<details>
+<summary>🎯 Recording tips for best results</summary>
+
+| ✅ Do | ❌ Don't |
+|------|---------|
+| Record 20-40 seconds | Less than 15 seconds |
+| Find a quiet room | Background music, fans, street noise |
+| Keep phone one fist away | Too close (pops) or too far (echo) |
+| Speak at natural pace | Monotone or exaggerated acting |
+| Use any neutral text | Technical jargon or unusual words |
+| m4a or wav format | amr or other compressed formats |
+
+</details>
+
+### Generate speech
+
+```bash
+# Basic usage
+./voice.sh "Hello, this is my cloned voice speaking."
+
+# Chinese works too
+./voice.sh "大家好，这是我的克隆声音在说话。"
+
+# Output lands in:
+# outputs/audio_000.wav
+```
+
+Play the result:
+```bash
+afplay outputs/audio_000.wav
+```
+
+## 📊 Performance
+
+Tested on M1 MacBook Air (8GB RAM):
 
 | Metric | Value |
 |--------|-------|
-| Synthesis speed | ~0.5× realtime |
-| Peak RAM | 5-6 GB |
-| Model size | 3.1 GB (one-time download) |
-| Cost per synthesis | ¥0 / $0 |
-| Internet required | No (after setup) |
+| Synthesis speed | ~0.5× realtime (1 min audio takes ~2 min) |
+| Peak RAM during synthesis | 5-6 GB |
+| Model disk size | 3.1 GB (one-time download) |
+| Cost per synthesis | $0 |
+| Internet after setup | Not required |
+| First-time setup | ~10-15 min (mostly model download) |
 
-## Going further: Text → Video
+> ⚠️ **8GB RAM note**: Close browsers and other memory-heavy apps during synthesis. For scripts > 2 minutes, split into chunks (see [troubleshooting](docs/troubleshooting.md#out-of-memory-during-synthesis)).
 
-Voice Studio handles the voice. To create narrated videos:
+## 🎬 Advanced: Text → Video Pipeline
 
-1. Generate voiceover: `./voice.sh "your script"`
-2. Install [HyperFrames](https://github.com/heygen-com/hyperframes): `npx skills add heygen-com/hyperframes`
-3. Build animated scenes synced to your voice
-4. Render to MP4
+Voice Studio handles the voice. To create complete narrated videos with animations:
 
-See **[docs/video-pipeline.md](docs/video-pipeline.md)** for the complete walkthrough.
+```bash
+# 1. Generate voiceover
+./voice.sh "Your video script here..."
 
-## Project structure
+# 2. Install HyperFrames (one-time)
+npx skills add heygen-com/hyperframes
+
+# 3. Create a video project
+mkdir my-video && cd my-video
+npx hyperframes init film --skip-skills --skill=hyperframes
+cp ../outputs/audio_000.wav film/assets/voiceover.wav
+
+# 4. Build scenes, add captions, render
+npx hyperframes render  # → MP4
+```
+
+See **[docs/video-pipeline.md](docs/video-pipeline.md)** for the full walkthrough with timing, captions, and scene synchronization.
+
+## 📁 Project Structure
 
 ```
 voice-studio/
-├── setup.sh          # One-command setup
-├── voice.sh          # Daily use: ./voice.sh "text"
+├── README.md              # This file (English)
+├── README_CN.md           # 中文文档
+├── LICENSE                 # MIT License
+├── setup.sh                # One-command setup
+├── voice.sh                # Daily use: ./voice.sh "text"
+│
 ├── scripts/
-│   └── clone_voice.py  # Core synthesis
+│   └── clone_voice.py      # Core synthesis script
+│
 ├── engine/
-│   ├── main.py         # Interactive CLI (from kapi2800)
-│   └── requirements.txt
-├── voice/             # Your voice sample (gitignored)
-└── outputs/           # Generated audio (gitignored)
+│   ├── main.py             # Interactive CLI (from kapi2800)
+│   ├── requirements.txt    # Python dependencies
+│   └── models/             # Model weights (gitignored, 3.1GB)
+│
+├── voice/                  # Your voice sample (gitignored)
+│   └── .gitkeep
+│
+├── outputs/                # Generated audio (gitignored)
+│   └── .gitkeep
+│
+└── docs/
+    ├── video-pipeline.md   # Text-to-video guide
+    └── troubleshooting.md  # FAQ and fixes
 ```
 
-## Troubleshooting
+## 🔧 How It Works
 
-See **[docs/troubleshooting.md](docs/troubleshooting.md)** for common issues:
-- Model download failures (proxy/mirror)
-- Out of memory on 8GB machines
-- Robotic-sounding clones (sample quality)
-- Python version conflicts
+```
+voice/sample.m4a (20-40s)
+        │
+        ▼ ffmpeg (convert to 24kHz mono WAV)
+voice/_work.wav
+        │
+        ▼ Qwen3-TTS 1.7B Base (MLX 8-bit quantized)
+        │   ├── ref_audio = your sample
+        │   └── text = whatever you typed
+        ▼
+outputs/audio_NNN.wav (your cloned voice)
+```
 
-## Acknowledgments
+The model uses **zero-shot voice cloning**: it analyzes your voice characteristics from the sample (timbre, pace, intonation) and applies them to synthesize the target text. No fine-tuning required.
 
-- [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) — Alibaba's open-source TTS model
-- [kapi2800/qwen3-tts-apple-silicon](https://github.com/kapi2800/qwen3-tts-apple-silicon) — MLX wrapper for Mac
-- [MLX](https://github.com/ml-explore/mlx) — Apple's ML framework for Apple Silicon
-- [HyperFrames](https://github.com/heygen-com/hyperframes) — HeyGen's open-source video renderer
+## ❓ FAQ
 
-## License
+<details>
+<summary>Is my voice data safe?</summary>
+
+Yes. Your voice sample and all generated audio stay in the `voice/` and `outputs/` directories on your Mac. Both are `.gitignore`d — they will never be uploaded to GitHub or any server. The synthesis runs entirely on your local GPU (Apple Silicon).
+
+</details>
+
+<details>
+<summary>Can I use someone else's voice?</summary>
+
+Technically yes (the model doesn't distinguish), but **please obtain their consent first**. Voice cloning without permission may violate laws in many jurisdictions. Use responsibly.
+
+</details>
+
+<details>
+<summary>How is this different from ElevenLabs / Azure TTS?</summary>
+
+| | Voice Studio | ElevenLabs |
+|---|---|---|
+| Cost | $0 forever | $5-22/month |
+| Privacy | Local only | Cloud processing |
+| Quality | Good | Excellent |
+| Internet | Not needed | Required |
+| Rate limit | None | Character quotas |
+
+If you need the absolute best quality and don't mind cloud processing, use a commercial service. If you want free, private, and unlimited, use Voice Studio.
+
+</details>
+
+<details>
+<summary>Can I use this on Linux or Windows?</summary>
+
+Currently this project targets Apple Silicon (M1/M2/M3/M4) because it uses Apple's MLX framework. For Linux/Windows with NVIDIA GPUs, see the original [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) repo for PyTorch installation.
+
+</details>
+
+<details>
+<summary>The cloned voice sounds robotic. How do I improve it?</summary>
+
+1. **Record a better sample**: quieter room, natural tone, 30+ seconds
+2. **Add punctuation to your text**: commas create pauses, improving naturalness
+3. **Try the 1.7B model** (default) instead of 0.6B
+4. See [troubleshooting](docs/troubleshooting.md#cloned-voice-sounds-robotic--unnatural) for more tips
+
+</details>
+
+## 🛠️ Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| Model download fails | Set `HTTPS_PROXY` or use HF mirror — [guide](docs/troubleshooting.md#model-download-fails--hangs) |
+| Out of memory | Close apps, split long text into chunks — [guide](docs/troubleshooting.md#out-of-memory-during-synthesis) |
+| Voice sounds robotic | Improve sample quality — [guide](docs/troubleshooting.md#cloned-voice-sounds-robotic--unnatural) |
+| Python version error | Use Python 3.13+ — [guide](docs/troubleshooting.md#python-version-conflict) |
+| Silent output | Check audio file — [guide](docs/troubleshooting.md#works-but-output-is-silent) |
+
+## 🙏 Acknowledgments
+
+This project builds on excellent open-source work:
+
+- **[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)** — Alibaba's open-source text-to-speech model with zero-shot voice cloning
+- **[kapi2800/qwen3-tts-apple-silicon](https://github.com/kapi2800/qwen3-tts-apple-silicon)** — MLX-optimized wrapper for Mac
+- **[MLX](https://github.com/ml-explore/mlx)** — Apple's machine learning framework for Apple Silicon
+- **[HyperFrames](https://github.com/heygen-com/hyperframes)** — HeyGen's open-source HTML-to-video renderer
+
+## 📜 License
 
 MIT — see [LICENSE](LICENSE)
 
 ---
 
 <div align="center">
-<i>Your voice is yours. Keep it that way.</i>
+
+**Your voice is yours. Keep it that way.** 🔒
+
+[Report a bug](https://github.com/Ming-H/voice-studio/issues) · [Request a feature](https://github.com/Ming-H/voice-studio/issues) · [中文文档](README_CN.md)
+
 </div>
