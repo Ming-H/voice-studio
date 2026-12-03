@@ -59,19 +59,21 @@ VOICE_MODE=preset ./voice.sh "Hello" --voice serena
 
 Qwen3-TTS CustomVoice model includes 9 pre-trained voices:
 
-| Voice | Gender | Style | Languages |
-|-------|--------|-------|-----------|
-| serena | Female | Friendly, warm | EN, ZH |
-| eric | Male | Calm, professional | EN |
-| vivian | Female | Cheerful, energetic | ZH, EN |
-| dylan | Male | Deep, resonant | EN |
-| sohee | Female | Elegant, refined | FR, EN |
-| aiden | Male | Casual, conversational | EN |
-| ono_anna | Female | Gentle, soothing | ZH, EN |
-| uncle_fu | Male | Authoritative | EN |
-| ryan | Female | Versatile | ZH, EN |
+| Voice | Gender | Style |
+|-------|--------|-------|
+| serena | Female | Friendly, warm |
+| vivian | Female | Cheerful, energetic |
+| ono_anna | Female | Gentle, soothing |
+| sohee | Female | Elegant, refined |
+| ryan | Female | Versatile |
+| eric | Male | Calm, professional |
+| dylan | Male | Deep, resonant |
+| aiden | Male | Casual, conversational |
+| uncle_fu | Male | Authoritative |
 
 > Requires the CustomVoice model: `INCLUDE_PRESET=1 ./setup.sh` (adds 3.1GB download)
+>
+> **All 9 voices support all 10 languages** (Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, Italian). Voice is a speaker embedding layered over the language phonemizer — any voice can speak any language.
 
 </details>
 
