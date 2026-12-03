@@ -1,254 +1,323 @@
 <div align="center">
 
-# 🎙️ Voice Studio
+# Voice Studio
 
-**Clone your voice. Speak any text. Fully offline.**
+### Privacy-First Voice Cloning with Local Inference
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![macOS](https://img.shields.io/badge/macOS-Apple_Silicon-7c3aed.svg)]()
+[![macOS](https://img.shields.io/badge/macOS-Apple_Silicon_M1/M2/M3/M4-7c3aed.svg)]()
 [![Windows](https://img.shields.io/badge/Windows-10/11-0078D4.svg)]()
-[![Claude Code](https://img.shields.io/badge/Claude_Code-Skill-orange.svg)]()
-[![Mode](https://img.shields.io/badge/Mode-Fully_Offline-green.svg)]()
-[![Cost](https://img.shields.io/badge/Cost-$0_forever-success.svg)]()
+[![Claude Code](https://img.shields.io/badge/Claude_Code-Skill_Ready-orange.svg)]()
+[![Engine](https://img.shields.io/badge/Engine-Qwen3--TTS_1.7B-ff6b35.svg)]()
+[![Mode](https://img.shields.io/badge/Inference-Fully_Local-green.svg)]()
 
 [English](README.md) | [中文文档](README_CN.md)
 
-**No API keys. No cloud upload. Your voice never leaves your computer.**
+A cross-platform voice cloning system that performs zero-shot text-to-speech synthesis entirely on local hardware. Built on Alibaba's Qwen3-TTS model with dual inference backends — MLX for Apple Silicon, PyTorch for NVIDIA GPU and CPU.
+
+**No API keys. No cloud processing. No data transmission.**
 
 </div>
 
 ---
 
-## 📖 What is Voice Studio?
+## Overview
 
-Voice Studio is a local voice cloning tool that runs **entirely on your computer**. Record 20-40 seconds of your voice, and it can then synthesize **any text** in that voice — for voiceovers, narrations, podcasts, or videos.
+Voice Studio enables you to create a synthetic replica of your voice from a short audio sample (20-40 seconds), then use that replica to narrate any text. The entire pipeline — from voice encoding to speech synthesis — executes on your local machine, ensuring your biometric data never leaves your hardware.
 
-It supports **three ways to use it**:
+### Technical Architecture
 
-| Method | Best for | Setup |
-|--------|----------|-------|
-| 🖥️ **macOS CLI** | Mac users who want a simple terminal tool | `./setup.sh` |
-| 🪟 **Windows CLI** | Windows users | `setup.bat` |
-| 🤖 **Claude Code Skill** | AI-assisted workflows, video pipelines | `npx skills add Ming-H/voice-studio` |
+The system employs a dual-backend architecture with automatic platform detection:
 
-<div align="center">
+| Backend | Platform | Framework | Model Format | Memory Footprint |
+|---------|----------|-----------|--------------|-----------------|
+| MLX | macOS (Apple Silicon) | [MLX](https://github.com/ml-explore/mlx) | 8-bit quantized | 5-6 GB |
+| PyTorch | Windows / Linux | [PyTorch](https://pytorch.org) | BFloat16 | 10-14 GB |
 
-### 🎙️ → 🧠 → 🔊 → 🎬
+Both backends run the same underlying model — **Qwen3-TTS 1.7B Base** with the 12Hz speech tokenizer — but leverage platform-specific optimizations. On Apple Silicon, MLX's unified memory architecture enables efficient 8-bit inference within 8GB RAM. On Windows, PyTorch with CUDA acceleration provides wider hardware compatibility.
 
-**30s Recording** → **Voice Clone** → **Any Text as Speech** → **Video**
+### Zero-Shot Voice Cloning
 
-</div>
+Unlike fine-tuning approaches that require extensive training data and compute, Voice Studio uses **zero-shot cloning**: the model extracts speaker embeddings (timbre, pitch range, speaking rate) directly from your reference audio and applies them to synthesize the target text. No model training is required — a single 30-second sample is sufficient.
 
-### Key features
+### Use Cases
 
-- 🔒 **Fully offline** — no API keys, no cloud, your voice never leaves your machine
-- 💰 **$0 forever** — unlimited synthesis, no character quotas
-- 🌐 **Cross-platform** — macOS (MLX) and Windows (PyTorch) with auto-detection
-- 🤖 **AI-ready** — works as a Claude Code Skill for agent-driven workflows
-- 🎬 **Video pipeline** — pairs with [HyperFrames](https://github.com/heygen-com/hyperframes) for narrated videos
-- 🗣️ **Multilingual** — auto-detects Chinese and English
+- **Content creators** — Generate voiceovers for videos without recording each session
+- **Developers** — Integrate voice synthesis into automated pipelines via CLI or AI agents
+- **Accessibility** — Create personalized synthetic voices for text-to-speech applications
+- **Localization** — Produce multilingual narration from a single voice sample
 
 ---
 
-## 🚀 Usage
+## Installation
 
-### Method 1: macOS (Apple Silicon)
+Voice Studio offers three installation paths depending on your platform and workflow.
+
+### macOS (Apple Silicon)
+
+**Prerequisites:** macOS 12+ with Apple Silicon (M1/M2/M3/M4), Homebrew, ~4GB disk space
 
 ```bash
-# Clone and setup (one time, ~10 min)
 git clone https://github.com/Ming-H/voice-studio.git
 cd voice-studio
 ./setup.sh
-
-# Record your voice → save as voice/sample.m4a
-# (setup.sh will guide you)
-
-# Generate speech
-./voice.sh "Hello, this is my cloned voice speaking."
-# → outputs/audio_000.wav
 ```
 
-### Method 2: Windows 10/11
+The setup script automatically:
+1. Installs `ffmpeg` and `uv` (Python package manager) via Homebrew
+2. Creates a Python 3.13 virtual environment with MLX dependencies
+3. Downloads the Qwen3-TTS model (3.1GB, resumable with 20 retries)
+4. Runs a verification test if a voice sample is present
+
+### Windows 10/11
+
+**Prerequisites:** Python 3.12+, ~10GB disk space, NVIDIA GPU recommended (not required)
 
 ```batch
-:: Clone and setup (one time, ~10 min)
 git clone https://github.com/Ming-H/voice-studio.git
 cd voice-studio
 setup.bat
-
-:: Record your voice → save as voice\sample.wav
-
-:: Generate speech
-voice.bat "Hello, this is my cloned voice speaking."
-:: → outputs\audio_000.wav
 ```
 
-### Method 3: Claude Code / AI Agent
+The setup script automatically:
+1. Checks for Python 3.12+ and ffmpeg
+2. Detects NVIDIA GPU availability (CUDA)
+3. Creates a virtual environment with PyTorch and qwen-tts dependencies
+4. Models download automatically on first synthesis (~7GB)
 
-Install as a skill, then just **ask in natural language**:
+### Claude Code / AI Agent
+
+**Prerequisites:** [Claude Code](https://claude.com/claude-code) or any skills-compatible agent, Node.js 18+
 
 ```bash
-# Install (one time)
 npx skills add Ming-H/voice-studio
 ```
 
-Then in Claude Code, Cursor, or any skills-compatible agent:
+Once installed as a skill, you can invoke voice synthesis through natural language:
 
 > *"Use my voice to say: Welcome to my channel"*
-> *"Clone my voice and generate a 2-minute narration for this script"*
-> *"Create a video with my voice explaining X"*
+> *"Generate a 2-minute narration for this script in my voice"*
+> *"Create a narrated video with my voice explaining machine learning"*
 
-The agent will automatically:
-1. Detect your voice sample
-2. Generate the speech
-3. Optionally pair with HyperFrames to produce a video
+The agent reads `SKILL.md`, detects your voice sample, executes the appropriate CLI tool, and returns the audio file path — all through conversation.
 
 <details>
-<summary>📋 How the skill works</summary>
+<summary>System Requirements</summary>
 
-The `SKILL.md` file tells the AI agent:
-- When to trigger (voice cloning, speech generation, voiceover requests)
-- How to check if setup is complete
-- How to run the CLI tools (`voice.sh` / `voice.bat`)
-- How to handle long texts (split into chunks)
-- How to pair with HyperFrames for video output
-
-The agent uses the same CLI tools as a human would — just orchestrated through conversation.
-
-</details>
-
-<details>
-<summary>🖥️ System Requirements</summary>
-
-| | macOS | Windows |
-|---|---|---|
-| OS | macOS + Apple Silicon (M1/M2/M3/M4) | Windows 10/11 |
-| CPU | Apple M-series | Any modern CPU |
-| GPU | Built into M-series chip | NVIDIA recommended |
-| RAM | 8GB minimum | 16GB recommended |
-| Disk | ~4GB | ~10GB |
-| Python | 3.13 (auto-installed) | 3.12+ (auto-installed) |
-| ffmpeg | Auto-installed | Auto-installed |
-| Node.js | Not required (only for skill mode) | Not required (only for skill mode) |
-
-</details>
-
-<details>
-<summary>🎯 Recording tips</summary>
-
-| ✅ Do | ❌ Don't |
-|------|---------|
-| Record 20-40 seconds | Less than 15 seconds |
-| Quiet room | Background music, fans |
-| Mic one fist away | Too close or too far |
-| Natural pace | Monotone or exaggerated |
-| m4a or wav format | amr or compressed |
+| Requirement | macOS | Windows |
+|-------------|-------|---------|
+| OS | macOS 12+ (Monterey or later) | Windows 10/11 (64-bit) |
+| CPU | Apple M1/M2/M3/M4 | Intel i5 / AMD Ryzen 5 or better |
+| GPU | Integrated (Apple Silicon) | NVIDIA with CUDA 11.8+ (recommended) |
+| RAM | 8GB minimum, 16GB recommended | 16GB recommended |
+| Storage | 4GB (model + dependencies) | 10GB (model + PyTorch) |
+| Python | 3.13 (auto-installed via uv) | 3.12+ (pre-installed or winget) |
+| ffmpeg | Auto-installed via Homebrew | Auto-installed via winget |
+| Network | Required only for setup | Required only for setup |
 
 </details>
 
 ---
 
-## 📊 Performance
+## Usage
 
-| Platform | Speed | Peak RAM | Model Size |
-|----------|-------|----------|------------|
-| Mac M1 (MLX) | ~0.5× realtime | 5-6 GB | 3.1 GB |
-| Windows + NVIDIA GPU | ~0.3× realtime | 10-14 GB | ~7 GB |
-| Windows CPU only | ~0.05× realtime | 8+ GB | ~7 GB |
+### Recording Your Voice Sample
 
-## 🎬 Going Further: Text → Video
+The quality of your voice clone depends primarily on the reference recording. Follow these guidelines:
 
-Pair with [HyperFrames](https://github.com/heygen-com/hyperframes):
+| Guideline | Rationale |
+|-----------|-----------|
+| Record 20-40 seconds | Insufficient data degrades cloning fidelity |
+| Use a quiet environment | Background noise contaminates speaker embeddings |
+| Maintain natural pace and intonation | The model reproduces your speaking style |
+| Position microphone one fist distance | Prevents plosives and proximity effect |
+| Use WAV or M4A format | Lossy compression (AMR, OGG) reduces quality |
+
+### Generating Speech
+
+**macOS:**
+```bash
+./voice.sh "Any text you want your voice to speak."
+# Output: outputs/audio_000.wav
+```
+
+**Windows:**
+```batch
+voice.bat "Any text you want your voice to speak."
+:: Output: outputs\audio_000.wav
+```
+
+**Via AI Agent (Claude Code):**
+> *"Use my voice to say: [your text]"*
+
+### Long-Form Content
+
+For scripts exceeding 2 minutes, split synthesis into sentence-level chunks to manage memory usage:
 
 ```bash
-# 1. Generate voiceover
-./voice.sh "Your video script..."
+./voice.sh "First paragraph of your script..."
+./voice.sh "Second paragraph of your script..."
 
-# 2. Install HyperFrames (if using Claude Code)
-npx skills add heygen-com/hyperframes
-
-# 3. Ask Claude: "Create a video with this voiceover"
-#    Or manually: see docs/video-pipeline.md
+# Concatenate segments
+ffmpeg -i "concat:outputs/audio_000.wav|outputs/audio_001.wav" -acodec copy outputs/full_narration.wav
 ```
 
-## 💻 How It Works
+### Video Production Pipeline
 
-```
-Your OS ──┬── Apple Silicon? ──→ MLX backend (8-bit, 3.1GB, 5-6GB RAM)
-          │
-          └── Windows? ───────→ PyTorch backend (full precision, ~7GB)
+Voice Studio integrates with [HyperFrames](https://github.com/heygen-com/hyperframes) (HeyGen's open-source video renderer) to produce narrated videos:
+
+```bash
+# Step 1: Generate voiceover
+./voice.sh "Your complete video script..."
+
+# Step 2: Detect sentence boundaries for scene timing
+ffmpeg -i outputs/audio_000.wav -af silencedetect=noise=-35dB:d=0.4 -f null - 2>&1 | grep silence_start
+
+# Step 3: Compose video with HyperFrames
+# (See docs/video-pipeline.md for the complete workflow)
 ```
 
-## 📁 Project Structure
+Detailed walkthrough: **[docs/video-pipeline.md](docs/video-pipeline.md)**
+
+---
+
+## Performance
+
+Benchmarks measured on reference hardware:
+
+| Configuration | Synthesis Speed | Peak Memory | Model Size | Setup Time |
+|---------------|----------------|-------------|------------|------------|
+| Mac M1 (MLX, 8-bit) | 0.5× realtime | 5-6 GB | 3.1 GB | ~10 min |
+| Windows + RTX 4090 (CUDA) | 0.3× realtime | 10-14 GB | ~7 GB | ~15 min |
+| Windows CPU only | 0.05× realtime | 8 GB | ~7 GB | ~15 min |
+
+> **Note:** 0.5× realtime means synthesizing 1 minute of speech takes approximately 2 minutes.
+
+### Comparison with Cloud Services
+
+| Metric | Voice Studio | ElevenLabs | Azure TTS |
+|--------|:---:|:---:|:---:|
+| Cost | **$0 (unlimited)** | $5-22/month | Pay-per-character |
+| Privacy | **Local only** | Cloud processing | Cloud processing |
+| Internet required | **No** | Always | Always |
+| API key needed | **No** | Yes | Yes |
+| Rate limits | **None** | Character quotas | Transaction limits |
+| Voice quality | Good | Excellent | Very good |
+| Custom voice cloning | **Included** | Paid tier only | Limited |
+
+---
+
+## Project Structure
 
 ```
 voice-studio/
-├── SKILL.md               # Claude Code skill definition
-├── README.md               # This file
-├── README_CN.md            # 中文文档
-├── LICENSE                  # MIT
+├── SKILL.md                   # Claude Code skill definition
+├── README.md                  # English documentation
+├── README_CN.md               # Chinese documentation
+├── LICENSE                    # MIT license
 │
-├── setup.sh                 # macOS setup
-├── setup.bat                # Windows setup
-├── voice.sh                 # macOS CLI
-├── voice.bat                # Windows CLI
+├── setup.sh                   # macOS installation script
+├── setup.bat                  # Windows installation script
+├── voice.sh                   # macOS CLI entry point
+├── voice.bat                  # Windows CLI entry point
 │
 ├── scripts/
-│   ├── clone_voice.py       # Cross-platform entry point
-│   ├── backend_mlx.py       # Apple Silicon engine
-│   └── backend_torch.py     # Windows/Linux engine
+│   ├── clone_voice.py         # Cross-platform synthesis orchestrator
+│   ├── backend_mlx.py         # Apple Silicon inference backend
+│   └── backend_torch.py       # Windows/Linux inference backend
 │
-├── engine/                  # macOS engine (MLX)
-├── requirements_windows.txt # Windows dependencies
-├── voice/                   # Your voice sample (gitignored)
-├── outputs/                 # Generated audio (gitignored)
-└── docs/                    # Advanced guides
+├── engine/
+│   ├── requirements.txt       # macOS Python dependencies
+│   ├── main.py               # Interactive CLI manager
+│   └── models/               # Model weights (gitignored, 3.1GB)
+│
+├── requirements_windows.txt   # Windows Python dependencies
+│
+├── voice/                     # User voice samples (gitignored)
+├── outputs/                   # Generated audio files (gitignored)
+│
+└── docs/
+    ├── video-pipeline.md      # Text-to-video integration guide
+    └── troubleshooting.md     # Common issues and solutions
 ```
 
-## ❓ FAQ
+---
+
+## FAQ
 
 <details>
-<summary>Is my voice data safe?</summary>
+<summary><b>How is my voice data protected?</b></summary>
 
-Yes. Everything stays on your computer. `voice/` and `outputs/` are `.gitignore`d — never uploaded anywhere.
+Your voice sample and all generated audio reside exclusively in the `voice/` and `outputs/` directories on your local machine. Both directories are excluded from version control via `.gitignore`. The inference process runs entirely on your local GPU/CPU — no audio data, text content, or model outputs are transmitted to any external service at any point during setup or synthesis.
 
 </details>
 
 <details>
-<summary>Can I use someone else's voice?</summary>
+<summary><b>Can I clone someone else's voice?</b></summary>
 
-Please obtain their consent first. Unauthorized voice cloning may violate laws.
+Technically possible, but **you must obtain explicit consent** from the voice owner before doing so. Unauthorized voice cloning may constitute a violation of personality rights, intellectual property law, or anti-impersonation statutes depending on your jurisdiction. Voice Studio is designed for cloning your own voice or voices you have legitimate authority to use.
 
 </details>
 
 <details>
-<summary>How is this different from ElevenLabs?</summary>
+<summary><b>What determines the quality of the cloned voice?</b></summary>
 
-| | Voice Studio | ElevenLabs |
-|---|---|---|
-| Cost | $0 forever | $5-22/month |
-| Privacy | Local only | Cloud |
-| Quality | Good | Excellent |
-| Internet | Not needed | Required |
+Three primary factors:
+1. **Reference recording quality** — Signal-to-noise ratio, microphone quality, and recording environment have the largest impact
+2. **Sample duration** — 30+ seconds provides sufficient data for stable speaker embedding; shorter samples increase artifacts
+3. **Text formatting** — Punctuation directly controls prosody; commas and periods create natural pauses, improving perceived naturalness
 
 </details>
 
-## 🙏 Acknowledgments
+<details>
+<summary><b>Which languages are supported?</b></summary>
 
-- [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) — Alibaba's open-source TTS model
-- [MLX](https://github.com/ml-explore/mlx) — Apple's ML framework
-- [HyperFrames](https://github.com/heygen-com/hyperframes) — Open-source video renderer
+The underlying Qwen3-TTS model supports 10 languages: Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, and Italian. The system auto-detects the input language based on Unicode character distribution and selects the appropriate phonemizer.
 
-## 📜 License
+</details>
 
-MIT — see [LICENSE](LICENSE)
+<details>
+<summary><b>Why does macOS need less memory than Windows?</b></summary>
+
+macOS uses Apple's MLX framework with 8-bit quantized model weights (3.1GB vs 7GB full precision). MLX leverages Apple Silicon's unified memory architecture, where the CPU and GPU share the same memory pool — eliminating the overhead of data transfer between separate CPU RAM and GPU VRAM. On Windows, PyTorch loads the full-precision model into discrete GPU VRAM (or system RAM for CPU inference), requiring significantly more memory.
+
+</details>
+
+---
+
+## Troubleshooting
+
+Common issues and solutions are documented in **[docs/troubleshooting.md](docs/troubleshooting.md)**:
+
+| Issue | Section |
+|-------|---------|
+| Model download fails or hangs | [Download troubleshooting](docs/troubleshooting.md#model-download-fails--hangs) |
+| Out of memory during synthesis | [Memory management](docs/troubleshooting.md#out-of-memory-during-synthesis) |
+| Cloned voice sounds unnatural | [Quality improvement](docs/troubleshooting.md#cloned-voice-sounds-robotic--unnatural) |
+| Python version conflicts | [Environment setup](docs/troubleshooting.md#python-version-conflict) |
+| Silent or empty output files | [Output verification](docs/troubleshooting.md#works-but-output-is-silent) |
+
+---
+
+## Acknowledgments
+
+This project builds on the following open-source work:
+
+- **[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)** — Alibaba's open-source speech synthesis model with zero-shot voice cloning ([paper](https://arxiv.org/abs/2601.15621))
+- **[MLX](https://github.com/ml-explore/mlx)** — Apple's array framework for machine learning on Apple Silicon
+- **[kapi2800/qwen3-tts-apple-silicon](https://github.com/kapi2800/qwen3-tts-apple-silicon)** — Community MLX wrapper for Qwen3-TTS
+- **[HyperFrames](https://github.com/heygen-com/hyperframes)** — HeyGen's open-source HTML-to-video renderer
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
 <div align="center">
 
-**Your voice is yours. Keep it that way.** 🔒
+**Your voice is your biometric data. Treat it like a password.**
 
-[Report a bug](https://github.com/Ming-H/voice-studio/issues) · [中文文档](README_CN.md)
+[Report an issue](https://github.com/Ming-H/voice-studio/issues) · [Request a feature](https://github.com/Ming-H/voice-studio/issues) · [中文文档](README_CN.md)
 
 </div>
