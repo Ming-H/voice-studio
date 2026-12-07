@@ -104,11 +104,11 @@ Unlike fine-tuning approaches that require extensive training data and compute, 
 
 ## Installation
 
-Voice Studio offers three installation paths depending on your platform and workflow.
+Voice Studio offers four installation paths depending on your platform and workflow.
 
 ### macOS (Apple Silicon)
 
-**Prerequisites:** macOS 12+ with Apple Silicon (M1/M2/M3/M4), Homebrew, ~4GB disk space
+**Prerequisites:** macOS 12+ with Apple Silicon (M1/M2/M3/M4), ~4GB disk space (Homebrew only needed if `ffmpeg` is not already installed)
 
 ```bash
 git clone https://github.com/Ming-H/voice-studio.git
@@ -117,10 +117,39 @@ cd voice-studio
 ```
 
 The setup script automatically:
-1. Installs `ffmpeg` and `uv` (Python package manager) via Homebrew
+1. Checks for `ffmpeg` — reuses it if present, only installs via Homebrew when missing; `uv` (Python package manager) is installed standalone
 2. Creates a Python 3.13 virtual environment with MLX dependencies
 3. Downloads the Qwen3-TTS model (3.1GB, resumable with 20 retries)
 4. Runs a verification test if a voice sample is present
+
+Model download slow or timing out? Use a mirror:
+
+```bash
+HF_BASE=https://hf-mirror.com ./setup.sh
+```
+
+### Linux (x86_64 / aarch64)
+
+Also covers Intel Macs. The script routes to the PyTorch backend (qwen-tts) automatically.
+
+**Prerequisites:** a mainstream distro, ~10GB disk space, NVIDIA GPU recommended (optional — CPU works but slower)
+
+```bash
+git clone https://github.com/Ming-H/voice-studio.git
+cd voice-studio
+./setup.sh
+```
+
+The setup script automatically:
+1. Checks for `ffmpeg` — if missing, prints the install command for your distro (apt/dnf/pacman/zypper, asks before running)
+2. Creates a Python 3.12 virtual environment with PyTorch + qwen-tts dependencies
+3. The model (~7GB) downloads automatically on first synthesis
+
+Model download slow on first run? Use a mirror:
+
+```bash
+export HF_ENDPOINT=https://hf-mirror.com
+```
 
 ### Windows 10/11
 
@@ -157,16 +186,17 @@ The agent reads `SKILL.md`, detects your voice sample, executes the appropriate 
 <details>
 <summary>System Requirements</summary>
 
-| Requirement | macOS | Windows |
-|-------------|-------|---------|
-| OS | macOS 12+ (Monterey or later) | Windows 10/11 (64-bit) |
-| CPU | Apple M1/M2/M3/M4 | Intel i5 / AMD Ryzen 5 or better |
-| GPU | Integrated (Apple Silicon) | NVIDIA with CUDA 11.8+ (recommended) |
-| RAM | 8GB minimum, 16GB recommended | 16GB recommended |
-| Storage | 4GB (model + dependencies) | 10GB (model + PyTorch) |
-| Python | 3.13 (auto-installed via uv) | 3.12+ (pre-installed or winget) |
-| ffmpeg | Auto-installed via Homebrew | Auto-installed via winget |
-| Network | Required only for setup | Required only for setup |
+| Requirement | macOS (Apple Silicon) | macOS (Intel) / Linux | Windows |
+|-------------|----------------------|----------------------|---------|
+| OS | macOS 12+ (Monterey or later) | Mainstream distros (Ubuntu/Debian/Fedora/Arch…) | Windows 10/11 (64-bit) |
+| Backend | MLX (mlx-audio) | PyTorch (qwen-tts) | PyTorch (qwen-tts) |
+| CPU | Apple M1/M2/M3/M4 | Intel i5 / AMD Ryzen 5 or better | Intel i5 / AMD Ryzen 5 or better |
+| GPU | Integrated (Apple Silicon) | NVIDIA CUDA 11.8+ (recommended, CPU works) | NVIDIA CUDA 11.8+ (recommended, CPU works) |
+| RAM | 8GB minimum, 16GB recommended | 16GB recommended | 16GB recommended |
+| Storage | 4GB (model + dependencies) | 10GB (model + PyTorch) | 10GB (model + PyTorch) |
+| Python | 3.13 (auto-installed via uv) | 3.12 (auto-installed via uv) | 3.12+ (pre-installed or winget) |
+| ffmpeg | Reused if present, else via Homebrew | Reused if present, else distro package manager | Reused if present, else via winget |
+| Network | Required only for setup | Setup + first synthesis | Setup + first synthesis |
 
 </details>
 
@@ -284,7 +314,7 @@ voice-studio/
 │   ├── main.py               # Interactive CLI manager
 │   └── models/               # Model weights (gitignored, 3.1GB)
 │
-├── requirements_windows.txt   # Windows Python dependencies
+├── requirements_torch.txt    # Windows/Linux PyTorch dependencies
 │
 ├── voice/                     # User voice samples (gitignored)
 ├── outputs/                   # Generated audio files (gitignored)

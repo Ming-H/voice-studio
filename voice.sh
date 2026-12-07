@@ -1,5 +1,5 @@
 #!/bin/bash
-# Voice Studio — Synthesize speech (macOS)
+# Voice Studio — Synthesize speech (macOS / Linux)
 # Usage:
 #   ./voice.sh "text"                          # Clone mode (your voice)
 #   ./voice.sh "text" --model 0.6b             # Lighter model
@@ -8,20 +8,25 @@
 set -e
 cd "$(dirname "$0")"
 
-if [ ! -d "engine/.venv" ]; then
+# Locate backend venv: engine/.venv (Apple Silicon MLX) or .venv (PyTorch)
+if [ -d "engine/.venv" ]; then
+  ENGINE_PY="engine/.venv/bin/python"
+  # MLX backend keeps weights in engine/models
+  if [ ! -d "engine/models" ]; then
+    echo "❌ No models found. Run: ./setup.sh"
+    exit 1
+  fi
+elif [ -d ".venv" ]; then
+  # PyTorch backend downloads weights to the HF cache on first use
+  ENGINE_PY=".venv/bin/python"
+else
   echo "❌ Not set up. Run: ./setup.sh"
-  exit 1
-fi
-
-if [ ! -d "engine/models" ]; then
-  echo "❌ No models found. Run: ./setup.sh"
   exit 1
 fi
 
 # Check if preset mode (skip voice sample check)
 if echo "$@" | grep -q "preset"; then
   # Preset mode: no voice sample needed
-  ENGINE_PY="engine/.venv/bin/python"
   PYTHONPATH="$(dirname $0)/scripts" $ENGINE_PY -c "
 import sys; sys.path.insert(0, 'scripts')
 from clone_voice import main; main()" "$@"
@@ -36,7 +41,6 @@ if [ -z "$SAMPLE" ]; then
   exit 1
 fi
 
-ENGINE_PY="engine/.venv/bin/python"
 PYTHONPATH="$(dirname $0)/scripts" $ENGINE_PY -c "
 import sys; sys.path.insert(0, 'scripts')
 from clone_voice import main; main()" "$@"

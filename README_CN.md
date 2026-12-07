@@ -104,11 +104,11 @@ Qwen3-TTS CustomVoice 模型包含 9 种预训练音色：
 
 ## 安装
 
-Voice Studio 提供三种安装方式，取决于你的平台和工作流。
+Voice Studio 提供四种安装方式，取决于你的平台和工作流。
 
 ### macOS（Apple Silicon）
 
-**前置条件：** macOS 12+ / Apple Silicon（M1/M2/M3/M4）/ Homebrew / 约 4GB 磁盘
+**前置条件：** macOS 12+ / Apple Silicon（M1/M2/M3/M4）/ 约 4GB 磁盘（已装 `ffmpeg` 则无需 Homebrew）
 
 ```bash
 git clone https://github.com/Ming-H/voice-studio.git
@@ -117,10 +117,39 @@ cd voice-studio
 ```
 
 安装脚本自动完成：
-1. 通过 Homebrew 安装 `ffmpeg` 和 `uv`（Python 包管理器）
+1. 检测 `ffmpeg`——已装则直接复用，缺失才经 Homebrew 安装；`uv`（Python 包管理器）独立安装
 2. 创建 Python 3.13 虚拟环境并安装 MLX 依赖
 3. 下载 Qwen3-TTS 模型（3.1GB，支持断点续传和 20 次重试）
 4. 如果已有声音样本，运行验证测试
+
+模型下载慢或超时？换镜像源：
+
+```bash
+HF_BASE=https://hf-mirror.com ./setup.sh
+```
+
+### Linux（x86_64 / aarch64）
+
+也适用于 Intel Mac。脚本自动路由到 PyTorch 后端（qwen-tts）。
+
+**前置条件：** 主流 Linux 发行版 / 约 10GB 磁盘 / 推荐 NVIDIA GPU（非必须，CPU 可跑但慢）
+
+```bash
+git clone https://github.com/Ming-H/voice-studio.git
+cd voice-studio
+./setup.sh
+```
+
+安装脚本自动完成：
+1. 检测 `ffmpeg`——缺失时按发行版给出安装命令（apt/dnf/pacman/zypper，需确认）
+2. 创建 Python 3.12 虚拟环境并安装 PyTorch + qwen-tts 依赖
+3. 模型在首次合成时自动下载（约 7GB）
+
+首次运行前模型下载慢或超时？换镜像源：
+
+```bash
+export HF_ENDPOINT=https://hf-mirror.com
+```
 
 ### Windows 10/11
 
@@ -157,16 +186,17 @@ Agent 读取 `SKILL.md`，检测你的声音样本，调用对应的 CLI 工具�
 <details>
 <summary>系统要求</summary>
 
-| 需求 | macOS | Windows |
-|------|-------|---------|
-| 操作系统 | macOS 12+（Monterey 或更高） | Windows 10/11（64 位） |
-| CPU | Apple M1/M2/M3/M4 | Intel i5 / AMD Ryzen 5 或更好 |
-| GPU | 集成（Apple Silicon） | NVIDIA CUDA 11.8+（推荐） |
-| 内存 | 最低 8GB，推荐 16GB | 推荐 16GB |
-| 存储 | 4GB（模型 + 依赖） | 10GB（模型 + PyTorch） |
-| Python | 3.13（uv 自动安装） | 3.12+（预装或 winget） |
-| ffmpeg | Homebrew 自动安装 | winget 自动安装 |
-| 网络 | 仅安装时需要 | 仅安装时需要 |
+| 需求 | macOS（Apple Silicon） | macOS（Intel）/ Linux | Windows |
+|------|----------------------|----------------------|---------|
+| 操作系统 | macOS 12+（Monterey 或更高） | 主流发行版（Ubuntu/Debian/Fedora/Arch…） | Windows 10/11（64 位） |
+| 后端 | MLX（mlx-audio） | PyTorch（qwen-tts） | PyTorch（qwen-tts） |
+| CPU | Apple M1/M2/M3/M4 | Intel i5 / AMD Ryzen 5 或更好 | Intel i5 / AMD Ryzen 5 或更好 |
+| GPU | 集成（Apple Silicon） | NVIDIA CUDA 11.8+（推荐，CPU 可跑） | NVIDIA CUDA 11.8+（推荐，CPU 可跑） |
+| 内存 | 最低 8GB，推荐 16GB | 推荐 16GB | 推荐 16GB |
+| 存储 | 4GB（模型 + 依赖） | 10GB（模型 + PyTorch） | 10GB（模型 + PyTorch） |
+| Python | 3.13（uv 自动安装） | 3.12（uv 自动安装） | 3.12+（预装或 winget） |
+| ffmpeg | 已装则复用，缺失经 Homebrew 装 | 已装则复用，缺失按发行版提示装 | 已装则复用，缺失经 winget 装 |
+| 网络 | 仅安装时需要 | 安装 + 首次合成需要 | 安装 + 首次合成需要 |
 
 </details>
 
@@ -284,7 +314,7 @@ voice-studio/
 │   ├── main.py               # 交互式管理器
 │   └── models/               # 模型权重（gitignored, 3.1GB）
 │
-├── requirements_windows.txt   # Windows Python 依赖
+├── requirements_torch.txt    # Windows/Linux PyTorch 依赖
 │
 ├── voice/                     # 用户声音样本（gitignored）
 ├── outputs/                   # 生成的音频文件（gitignored）

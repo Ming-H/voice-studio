@@ -13,9 +13,9 @@ Fully offline, no API keys, no cloud.
 
 ## Prerequisites
 
-- macOS with Apple Silicon (M1/M2/M3/M4), or Windows with Python 3.12+
+- macOS with Apple Silicon (M1/M2/M3/M4), Linux x86_64/aarch64, Intel Mac, or Windows with Python 3.12+
 - ffmpeg installed
-- Setup must have been run once: `./setup.sh` (Mac) or `setup.bat` (Windows)
+- Setup must have been run once: `./setup.sh` (macOS/Linux) or `setup.bat` (Windows)
 - Clone mode: user's voice sample in `voice/` directory (20-40 second recording)
 - Preset mode: no voice sample required
 

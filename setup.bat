@@ -58,10 +58,10 @@ if not exist ".venv" (
 )
 
 echo [INFO] Installing dependencies (PyTorch, qwen-tts, ~5 min)...
-.venv\Scripts\pip install -r requirements_windows.txt --quiet
+.venv\Scripts\pip install -r requirements_torch.txt --quiet
 if %errorlevel% neq 0 (
     echo [ERROR] Dependency installation failed.
-    echo         Try: .venv\Scripts\pip install -r requirements_windows.txt
+    echo         Try: .venv\Scripts\pip install -r requirements_torch.txt
     pause
     exit /b 1
 )

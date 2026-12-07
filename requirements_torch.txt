@@ -1,4 +1,4 @@
-# Windows / Linux dependencies (PyTorch backend)
+# Windows / Linux dependencies (PyTorch backend, used on non-Apple-Silicon platforms)
 # Requires: Python 3.12, ffmpeg installed separately
 qwen-tts>=0.1.0
 torch>=2.4.0
