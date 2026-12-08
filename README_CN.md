@@ -2,7 +2,9 @@
 
 # Voice Studio
 
-### 隐私优先的本地声音克隆系统
+### 30 秒克隆你的声音 —— 完全离线、零成本、无 API。
+
+🎙️ Record 30 seconds → speak any text in your own voice · fully offline · $0 · no API
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![macOS](https://img.shields.io/badge/macOS-Apple_Silicon_M1/M2/M3/M4-7c3aed.svg)]()
@@ -13,13 +15,24 @@
 
 [English](README.md) | [中文文档](README_CN.md)
 
-跨平台声音克隆系统，在本地硬件上执行零样本文本转语音合成。基于阿里巴巴 Qwen3-TTS 模型，采用双推理后端架构——Apple Silicon 使用 MLX，Windows 使用 PyTorch CUDA。
+**9 种预置音色** · **10 种语言** · **1.7B 模型** · **8GB Mac 可跑** · **每月 ¥0**（云端 TTS 收 $5–22/月）
 
 **无需 API 密钥。无云端处理。无数据传输。**
 
 </div>
 
 ---
+
+## 为什么不用云端 TTS？
+
+| | 云端 TTS（ElevenLabs 等） | Voice Studio |
+|---|:---:|:---:|
+| 费用 | $5–22/月 | **¥0，无限量** |
+| 声音克隆 | 付费档专属 | **内置** |
+| 你的声纹数据 | 上传云端 | **永不离机** |
+| API Key / 配额 | 必须 | **无 —— 离线可用** |
+
+跨平台声音克隆系统，在本地硬件上执行零样本文本转语音合成。基于阿里巴巴 Qwen3-TTS 模型，采用双推理后端架构——Apple Silicon 使用 MLX，Windows 使用 PyTorch CUDA。
 
 ## 项目概述
 
@@ -400,6 +413,8 @@ MIT 许可证 — 详情见 [LICENSE](LICENSE)。
 <div align="center">
 
 **你的声音是你的生物特征数据。像对待密码一样对待它。**
+
+如果 Voice Studio 帮你省下一笔 TTS 订阅费，欢迎点个 ⭐ —— 让更多人看到它。
 
 [报告问题](https://github.com/Ming-H/voice-studio/issues) · [功能建议](https://github.com/Ming-H/voice-studio/issues) · [English](README.md)
 

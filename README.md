@@ -2,24 +2,37 @@
 
 # Voice Studio
 
-### Privacy-First Voice Cloning with Local Inference
+### Clone your voice in 30 seconds — fully offline, $0 forever, no API.
+
+🎙️ 30 秒录音，让任何文字变成你自己的声音 · 完全离线 · 零成本 · 无 API
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![macOS](https://img.shields.io/badge/macOS-Apple_Silicon_M1/M2/M3/M4-7c3aed.svg)]()
-[![Windows](https://img.shields.io/badge/Windows-10/11-0078D4.svg)]()
-[![Claude Code](https://img.shields.io/badge/Claude_Code-Skill_Ready-orange.svg)]()
-[![Engine](https://img.shields.io/badge/Engine-Qwen3--TTS_1.7B-ff6b35.svg)]()
-[![Mode](https://img.shields.io/badge/Inference-Fully_Local-green.svg)]()
+[![macOS](https://img.shields.io/badge/macOS-Apple_Silicon_M1/M2/M3/M4-7c3aed.svg)]())
+[![Windows](https://img.shields.io/badge/Windows-10/11-0078D4.svg)]())
+[![Claude Code](https://img.shields.io/badge/Claude_Code-Skill_Ready-orange.svg)]())
+[![Engine](https://img.shields.io/badge/Engine-Qwen3--TTS_1.7B-ff6b35.svg)]())
+[![Mode](https://img.shields.io/badge/Inference-Fully_Local-green.svg)]())
 
 [English](README.md) | [中文文档](README_CN.md)
 
-A cross-platform voice cloning system that performs zero-shot text-to-speech synthesis entirely on local hardware. Built on Alibaba's Qwen3-TTS model with dual inference backends — MLX for Apple Silicon, PyTorch for NVIDIA GPU and CPU.
+**9 preset voices** · **10 languages** · **1.7B model** · runs on an **8GB Mac** · **$0/month** (cloud TTS charges $5–22)
 
 **No API keys. No cloud processing. No data transmission.**
 
 </div>
 
 ---
+
+## Why not a cloud TTS?
+
+| | Cloud TTS (ElevenLabs…) | Voice Studio |
+|---|:---:|:---:|
+| Cost | $5–22/month | **$0, unlimited** |
+| Voice cloning | Paid tier only | **Included** |
+| Your voice data | Uploaded to the cloud | **Never leaves your machine** |
+| API key / quota | Required | **None — works offline** |
+
+A cross-platform voice cloning system that performs zero-shot text-to-speech synthesis entirely on local hardware. Built on Alibaba's Qwen3-TTS model with dual inference backends — MLX for Apple Silicon, PyTorch for NVIDIA GPU and CPU.
 
 ## Overview
 
@@ -400,6 +413,8 @@ MIT License — see [LICENSE](LICENSE) for details.
 <div align="center">
 
 **Your voice is your biometric data. Treat it like a password.**
+
+If Voice Studio saves you a TTS subscription, drop a ⭐ — it helps others find it.
 
 [Report an issue](https://github.com/Ming-H/voice-studio/issues) · [Request a feature](https://github.com/Ming-H/voice-studio/issues) · [中文文档](README_CN.md)
 
