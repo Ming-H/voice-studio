@@ -23,6 +23,18 @@
 
 ---
 
+## 演示 —— 一条命令产线的成品
+
+![](docs/demo/poem-explainer.mp4)
+
+90 秒讲解张继《枫桥夜泊》，全程在 8GB M1 Mac 上自动产出，零手工剪辑：
+
+- 🎙️ **配音** —— 35 秒声纹样本克隆合成，完全离线
+- ✂️ **场景切点** —— 从合成音频自动检测句间停顿（`ffmpeg silencedetect`），无需手动对轴
+- 🖼️ **画面与渲染** —— AI 生成水墨分镜 + 排版，经 [HyperFrames](docs/video-pipeline.md) 合成渲染
+
+完整产线文档：[docs/video-pipeline.md](docs/video-pipeline.md)
+
 ## 为什么不用云端 TTS？
 
 | | 云端 TTS（ElevenLabs 等） | Voice Studio |

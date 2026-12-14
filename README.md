@@ -23,6 +23,18 @@
 
 ---
 
+## Demo — a narrated video, produced end-to-end on an 8GB M1 Mac
+
+![](docs/demo/poem-explainer.mp4)
+
+A 90-second explainer of *Mooring by Maple Bridge at Night* (张继《枫桥夜泊》), generated with zero manual editing:
+
+- 🎙️ **Narration** — voice cloned from a 35-second sample, synthesized fully offline
+- ✂️ **Scene timing** — sentence boundaries auto-detected from the generated audio (`ffmpeg silencedetect`), no hand-timed cuts
+- 🖼️ **Visuals & render** — AI-generated ink paintings + typography, assembled and rendered via [HyperFrames](docs/video-pipeline.md)
+
+Full workflow: [docs/video-pipeline.md](docs/video-pipeline.md)
+
 ## Why not a cloud TTS?
 
 | | Cloud TTS (ElevenLabs…) | Voice Studio |
