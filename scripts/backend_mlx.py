@@ -1,7 +1,6 @@
 """MLX backend for Apple Silicon (M1/M2/M3/M4) — uses mlx-audio."""
 import os
 import glob
-import subprocess
 import sys
 
 
@@ -33,43 +32,48 @@ def _add_venv_path():
             break
 
 
-def _save_output(output_dir):
-    """Get next available output filename."""
+def _next_prefix(output_dir):
+    """Next free file prefix (audio_000, audio_001, ...) so runs never overwrite."""
     os.makedirs(output_dir, exist_ok=True)
-    existing = glob.glob(os.path.join(output_dir, "audio_*.wav"))
-    return len(existing)
+    n = 0
+    while glob.glob(os.path.join(output_dir, f"audio_{n:03d}*.wav")):
+        n += 1
+    return f"audio_{n:03d}"
 
 
 def synthesize(text: str, voice_sample: str, output_dir: str,
-               model_path: str = None, model_key: str = "base"):
-    """Clone mode: synthesize text in the user's voice using MLX."""
+               model_path: str = None, model_key: str = "base",
+               language: str = "auto", ref_text: str = None):
+    """Clone mode: synthesize text in the user's voice using MLX.
+
+    voice_sample must already be a 24kHz mono WAV (clone_voice.py converts it).
+    ref_text is the transcript of the voice sample; with it the model clones
+    the voice more faithfully. Without it a placeholder is used as before.
+    """
     if model_path is None:
         model_path = _get_model_path(model_key)
-
-    # Convert sample to 24kHz mono WAV
-    wav_path = os.path.join(os.path.dirname(voice_sample), "_work.wav")
-    subprocess.run([
-        "ffmpeg", "-y", "-v", "error", "-i", voice_sample,
-        "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", wav_path
-    ], check=True)
 
     _add_venv_path()
     from mlx_audio.tts.utils import load_model
     from mlx_audio.tts.generate import generate_audio
 
+    prefix = _next_prefix(output_dir)
     print("Loading model...")
     model = load_model(model_path)
-    print(f"Synthesizing (clone): {text[:50]}...")
+    print(f"Synthesizing (clone, {language}): {text[:50]}...")
     generate_audio(model=model, text=text,
-                   ref_audio=wav_path, ref_text=".",
-                   output_path=output_dir + "/")
+                   ref_audio=voice_sample, ref_text=ref_text or ".",
+                   lang_code=language.lower(),
+                   output_path=output_dir, file_prefix=prefix, join_audio=True)
 
-    os.remove(wav_path)
-    print(f"Done → {output_dir}/")
+    out = os.path.join(output_dir, prefix + ".wav")
+    print(f"Done → {out}")
+    return out
 
 
 def synthesize_preset(text: str, voice_name: str, output_dir: str,
-                      model_path: str = None, model_key: str = "custom"):
+                      model_path: str = None, model_key: str = "custom",
+                      language: str = "auto"):
     """Preset mode: use a built-in voice via CustomVoice model."""
     if model_path is None:
         model_path = _get_model_path(model_key)
@@ -78,14 +82,15 @@ def synthesize_preset(text: str, voice_name: str, output_dir: str,
     from mlx_audio.tts.utils import load_model
     from mlx_audio.tts.generate import generate_audio
 
+    prefix = _next_prefix(output_dir)
     print("Loading model...")
     model = load_model(model_path)
 
-    # Build instruction for the specified voice
-    instruction = f"Read this in a {voice_name} voice."
-    print(f"Synthesizing (preset: {voice_name}): {text[:50]}...")
+    # The CustomVoice model selects the speaker via `voice`
+    print(f"Synthesizing (preset: {voice_name}, {language}): {text[:50]}...")
     generate_audio(model=model, text=text,
-                   instruct=instruction,
-                   output_path=output_dir + "/")
+                   voice=voice_name,
+                   lang_code=language.lower(),
+                   output_path=output_dir, file_prefix=prefix, join_audio=True)
 
-    print(f"Done → {output_dir}/")
+    return os.path.join(output_dir, prefix + ".wav")
