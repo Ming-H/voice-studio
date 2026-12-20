@@ -61,19 +61,49 @@ def get_model(model_key: str, backend: str) -> str:
         return MODELS[model_key]
 
 
-def find_voice_sample():
-    for f in sorted(os.listdir(VOICE_DIR)):
+def find_voice_sample(voice_dir=VOICE_DIR):
+    for f in sorted(os.listdir(voice_dir)):
         if f.endswith((".m4a", ".wav", ".mp3")) and not f.startswith(".") and not f.startswith("_"):
-            return os.path.join(VOICE_DIR, f)
+            return os.path.join(voice_dir, f)
     return None
 
 
+# Languages supported by Qwen3-TTS (names as the models expect them)
+LANGUAGES = ["Chinese", "English", "Japanese", "Korean", "German",
+             "French", "Russian", "Portuguese", "Spanish", "Italian"]
+
+GERMAN_HINTS = {"und", "der", "die", "das", "ist", "nicht", "ich", "du",
+                "wir", "sie", "mit", "ein", "eine", "auf", "für", "auch",
+                "zu", "den", "dem", "von", "sich", "es", "wird", "sind"}
+
+
+def normalize_language(name: str) -> str:
+    """Map a user-given language name (any case) to the model's name."""
+    for lang in LANGUAGES:
+        if name.strip().lower() == lang.lower():
+            return lang
+    available = ", ".join(LANGUAGES)
+    raise ValueError(f"Unknown language '{name}'. Available: {available}")
+
+
 def detect_language(text: str) -> str:
-    """Simple language detection based on Unicode ranges."""
+    """Simple language detection based on Unicode ranges and common words."""
     cjk = sum(1 for c in text if '一' <= c <= '鿿' or '㐀' <= c <= '䶿')
     if cjk > len(text) * 0.3:
         return "Chinese"
+    words = {w.strip(".,;:!?\"'()").lower() for w in text.split()}
+    if any(c in text for c in "äöüÄÖÜß") or len(words & GERMAN_HINTS) >= 2:
+        return "German"
     return "English"
+
+
+def find_transcript(sample):
+    """Optional transcript of the voice sample: same name with .txt."""
+    txt = os.path.splitext(sample)[0] + ".txt"
+    if os.path.exists(txt):
+        with open(txt, encoding="utf-8") as f:
+            return f.read().strip() or None
+    return None
 
 
 def synthesize_clone(text, sample, output_dir, model_path, language, backend):
@@ -91,7 +121,8 @@ def synthesize_clone(text, sample, output_dir, model_path, language, backend):
 
     if backend == "mlx":
         from backend_mlx import synthesize
-        synthesize(text, wav_path, output_dir, model_path=model_path)
+        synthesize(text, wav_path, output_dir, model_path=model_path,
+                   language=language, ref_text=find_transcript(sample))
     else:
         from backend_torch import synthesize_clone
         output_path = synthesize_clone(text, wav_path, output_dir,
@@ -107,7 +138,8 @@ def synthesize_preset(text, voice_name, output_dir, model_path, language, backen
 
     if backend == "mlx":
         from backend_mlx import synthesize_preset
-        output_path = synthesize_preset(text, voice_name, output_dir, model_path=model_path)
+        output_path = synthesize_preset(text, voice_name, output_dir,
+                                        model_path=model_path, language=language)
     else:
         from backend_torch import synthesize_preset
         output_path = synthesize_preset(text, voice_name, output_dir,
@@ -137,14 +169,19 @@ Examples:
                         help="Preset voice name for --mode preset (default: serena)")
     parser.add_argument("--voice-dir", default=VOICE_DIR, help="Voice sample directory")
     parser.add_argument("--output-dir", default=OUTPUTS, help="Output directory")
-    parser.add_argument("--language", default=None, help="Force language (Chinese/English)")
+    parser.add_argument("--language", default=os.environ.get("VOICE_LANGUAGE"),
+                        help="Force language, e.g. German or English "
+                             "(default: auto-detect; env VOICE_LANGUAGE)")
     args = parser.parse_args()
 
     # Resolve model (CLI flag > env var > default)
-    model_key = args.model or os.environ.get("VOICE_MODEL", "base")
+    model_key = args.model or os.environ.get("VOICE_MODEL")
+    if not model_key:
+        # Preset voices only exist in the CustomVoice model
+        model_key = "custom" if args.mode == "preset" else "base"
     backend = detect_backend()
     model_path = get_model(model_key, backend)
-    lang = args.language or detect_language(args.text)
+    lang = normalize_language(args.language) if args.language else detect_language(args.text)
 
     print(f"[Voice Studio] Backend: {backend} | Model: {model_key} | Mode: {args.mode} | Language: {lang}")
 
@@ -155,9 +192,7 @@ Examples:
         synthesize_preset(args.text, args.voice, args.output_dir, model_path, lang, backend)
     else:
         # Clone mode - require voice sample
-        global VOICE_DIR
-        VOICE_DIR = args.voice_dir
-        sample = find_voice_sample()
+        sample = find_voice_sample(args.voice_dir)
         if not sample:
             print("Error: No voice sample found in voice/")
             print("Record 20-40 seconds → save as voice/sample.m4a")

@@ -99,5 +99,6 @@ Then reference HyperFrames skill for video composition.
 - **Memory**: 1.7B peaks at 5-6 GB (Mac MLX) / 10-14 GB (Windows PyTorch). Use `--model 0.6b` for low-memory.
 - **Speed**: ~0.5× realtime (1 min audio takes ~2 min). Warn for long scripts.
 - **Privacy**: Voice samples and outputs never leave the local machine.
-- **Language**: Auto-detects Chinese/English. Force with `--language Chinese` or `--language English`.
+- **Language**: Auto-detects Chinese, German and English. Force any of the 10 languages with `--language German` (or env `VOICE_LANGUAGE=German`).
+- **Transcript**: Put the exact words of the voice sample in a `.txt` file next to it (e.g. `voice/sample.txt`) for a more faithful clone.
 - **Quality**: More punctuation = more natural pauses.
